@@ -3,6 +3,7 @@ import { vi } from 'vitest'
 import { createApp } from './app'
 import { AUTH_DEPS } from './authRoutes.testUtils'
 import { createMemoryFavorites } from './favorites/memoryFavorites'
+import { createMemoryFlags } from './flags/memoryFlags'
 import { createMemorySessions } from './sessions/memorySessions'
 import type { TvmazeShow } from './tvmaze/types'
 
@@ -24,6 +25,7 @@ export function setup(
     lookupShow,
     ...AUTH_DEPS,
     sessions: createMemorySessions(),
+    flags: createMemoryFlags(),
   })
   const request = (method: string, path: string, headers: HeadersInit) =>
     app.request(path, { method, headers }, ENV)

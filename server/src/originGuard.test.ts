@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from './app'
 import { AUTH_DEPS } from './authRoutes.testUtils'
+import { createMemoryFlags } from './flags/memoryFlags'
 
 const ENV = { ALLOWED_ORIGINS: 'http://localhost:5173' }
 
@@ -11,6 +12,7 @@ function setup() {
     favorites: { forUser: vi.fn() },
     lookupShow: vi.fn(),
     ...AUTH_DEPS,
+    flags: createMemoryFlags(),
   })
   return (method: string, path: string, headers: HeadersInit = {}) =>
     app.request(path, { method, headers }, ENV)

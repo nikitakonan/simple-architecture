@@ -1,5 +1,5 @@
 /**
- * The public contract of the API: what `GET /shows` and `/favorites` return.
+ * The public contract of the API: what `GET /shows`, `/favorites`, `/auth` and `/flags` return.
  * The frontend relies on these types, so change them together with it.
  */
 
@@ -56,6 +56,14 @@ export type ShowsPage = {
 export type Favorites = {
   /** The favorite shows, sorted by name. */
   items: Show[]
+}
+
+/**
+ * `GET /flags`: every feature flag by name. `GET /flags/set?<name>=true|false`
+ * answers with the updated flags too.
+ */
+export type FeatureFlags = {
+  flags: Record<string, boolean>
 }
 
 /** Body of every non-2xx response. */

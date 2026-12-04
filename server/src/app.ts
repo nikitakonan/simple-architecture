@@ -7,6 +7,7 @@ import { parseShowsQuery } from './tasks/parseShowsQuery'
 import { type AuthDeps, authRoutes } from './authRoutes'
 import type { ApiError, ShowsPage } from './contract'
 import { type FavoritesDeps, favoritesRoutes } from './favoritesRoutes'
+import { type FlagsDeps, flagsRoutes } from './flagsRoutes'
 import { originGuard } from './originGuard'
 
 export type Env = {
@@ -15,7 +16,8 @@ export type Env = {
 }
 
 export type AppDeps = FavoritesDeps &
-  AuthDeps & {
+  AuthDeps &
+  FlagsDeps & {
     search: SearchShows
   }
 
@@ -39,6 +41,7 @@ export function createApp({
   sessions,
   now,
   newId,
+  flags,
 }: AppDeps) {
   const app = new Hono<{ Bindings: Env }>()
 
@@ -84,6 +87,7 @@ export function createApp({
     favoritesRoutes({ favorites, lookupShow, sessions, now }),
   )
   app.route('/auth', authRoutes({ sessions, now, newId }))
+  app.route('/flags', flagsRoutes({ flags }))
 
   app.notFound((c) => c.json({ error: 'Not found.' } satisfies ApiError, 404))
 

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createApp } from './app'
 import { SESSION_COOKIE, SESSION_TTL_MS } from './authRoutes'
 import type { AuthSession } from './contract'
+import { createMemoryFlags } from './flags/memoryFlags'
 import { createMemorySessions } from './sessions/memorySessions'
 
 const ORIGIN = 'http://localhost:5173'
@@ -18,6 +19,7 @@ function setup() {
     sessions: createMemorySessions(),
     now: () => time,
     newId: () => `id-${++ids}`,
+    flags: createMemoryFlags(),
   })
   const call = (method: string, path: string, init: RequestInit = {}) =>
     app.request(path, { method, ...init }, ENV)

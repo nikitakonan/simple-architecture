@@ -4,6 +4,7 @@ import { createApp } from './app'
 import { AUTH_DEPS } from './authRoutes.testUtils'
 import type { ShowsPage } from './contract'
 import { createMemoryFavorites } from './favorites/memoryFavorites'
+import { createMemoryFlags } from './flags/memoryFlags'
 import type { TvmazeSearchResult, TvmazeShow } from './tvmaze/types'
 
 const ENV = {
@@ -28,6 +29,7 @@ function setup(search = vi.fn().mockResolvedValue(RESULTS)) {
     favorites: createMemoryFavorites(),
     lookupShow: vi.fn(),
     ...AUTH_DEPS,
+    flags: createMemoryFlags(),
   })
   const get = (path: string, headers?: HeadersInit) =>
     app.request(path, { headers }, ENV)

@@ -3,6 +3,7 @@ import { cacheSearch } from './tasks/cacheSearch'
 import { createApp } from './app'
 import { createMemoryCache } from './cache/memoryCache'
 import { createMemoryFavorites } from './favorites/memoryFavorites'
+import { createMemoryFlags } from './flags/memoryFlags'
 import { createMemorySessions } from './sessions/memorySessions'
 import { lookupTvmazeShow, searchTvmaze } from './tvmaze/client'
 import type { TvmazeSearchResult } from './tvmaze/types'
@@ -25,4 +26,6 @@ export default createApp({
   sessions: createMemorySessions(),
   now: Date.now,
   newId: () => crypto.randomUUID(),
+  // In memory too: a restart resets every flag to these defaults.
+  flags: createMemoryFlags({}),
 })

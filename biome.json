@@ -249,6 +249,8 @@
                       "../cache/**",
                       "../favorites/**",
                       "../favoritesRoutes",
+                      "../flags/**",
+                      "../flagsRoutes",
                       "../sessions/**",
                       "../authRoutes",
                       "../originGuard",
