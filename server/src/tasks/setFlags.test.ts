@@ -10,11 +10,15 @@ describe('setFlags', () => {
     const result = await setFlags(
       new Map([
         ['a', true],
+        ['b', true],
         ['c', false],
       ]),
       store,
     )
 
-    expect(result).toEqual({ flags: { a: true, b: true, c: false } })
+    expect(result).toEqual({
+      version: 3,
+      body: { flags: { a: true, b: true, c: false } },
+    })
   })
 })

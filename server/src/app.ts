@@ -51,7 +51,9 @@ export function createApp({
       origin: (origin, c) =>
         parseOrigins(c.env?.ALLOWED_ORIGINS).includes(origin) ? origin : null,
       allowMethods: ['GET', 'POST', 'PUT', 'DELETE'],
-      allowHeaders: ['Content-Type'],
+      // `If-None-Match` and `ETag` let the client poll /flags cheaply.
+      allowHeaders: ['Content-Type', 'If-None-Match'],
+      exposeHeaders: ['ETag'],
       // Lets the browser send and store the session cookie (see authRoutes).
       credentials: true,
     }),

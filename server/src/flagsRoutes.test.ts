@@ -1,32 +1,16 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import { createApp } from './app'
-import { AUTH_DEPS } from './authRoutes.testUtils'
-import type { FeatureFlags } from './contract'
-import { createMemoryFlags } from './flags/memoryFlags'
-
-function setup(initial: Record<string, boolean> = {}) {
-  const app = createApp({
-    search: vi.fn(),
-    favorites: { forUser: vi.fn() },
-    lookupShow: vi.fn(),
-    ...AUTH_DEPS,
-    flags: createMemoryFlags(initial),
-  })
-  return (path: string) => app.request(path, {}, {})
-}
-
-const flagsOf = async (response: Response) =>
-  ((await response.json()) as FeatureFlags).flags
+import { flagsOf, setup } from './flagsRoutes.testUtils'
 
 describe('/flags', () => {
-  it('lists every flag without caching', async () => {
+  it('lists every flag with its version as the ETag', async () => {
     const get = setup({ newSearch: true, darkMode: false })
 
     const response = await get('/flags')
 
     expect(response.status).toBe(200)
-    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(response.headers.get('ETag')).toBe('"1"')
+    expect(response.headers.get('Cache-Control')).toBe('no-cache')
     expect(await flagsOf(response)).toEqual({
       darkMode: false,
       newSearch: true,
@@ -39,6 +23,7 @@ describe('/flags', () => {
     const response = await get('/flags/set?newSearch=true&darkMode=false')
 
     expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(response.headers.get('ETag')).toBe('"3"')
     expect(await flagsOf(response)).toEqual({
       darkMode: false,
       newSearch: true,
@@ -58,7 +43,10 @@ describe('/flags', () => {
     const response = await get(path)
 
     expect(response.status).toBe(400)
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
     await expect(response.json()).resolves.toEqual({ error })
-    expect(await flagsOf(await get('/flags'))).toEqual({ newSearch: false })
+    const after = await get('/flags')
+    expect(after.headers.get('ETag')).toBe('"1"')
+    expect(await flagsOf(after)).toEqual({ newSearch: false })
   })
 })
