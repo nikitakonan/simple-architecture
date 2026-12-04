@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "npm --prefix server run dev",
+    "dev:local": "npm run dev:api & VITE_API_URL=http://localhost:8787 vite",
     "build": "tsc -b && vite build",
     "lint": "biome lint",
     "preview": "vite preview",

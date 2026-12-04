@@ -5,6 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 - `npm run dev`: start the Vite dev server
+- `npm run dev:local`: start the API Worker (`server/`, port 8787) and the app (port 5173) together, with the app pointed at the local API; Ctrl+C stops both. `npm run dev:api` starts only the API
 - `npm run build`: type-check (`tsc -b`) and build for production
 - `npm run typecheck`: type-check only
 - `npm run check`: Biome lint + format check + import sorting (run this before finishing a change)
