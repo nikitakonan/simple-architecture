@@ -13,6 +13,10 @@ export type ShowView = {
   initials: string
   /** 0–5: picks the placeholder poster colour when there is no image. */
   tone: number
+  /** The show's page on TVmaze. */
+  url: string
+  /** The accessible name of the link to that page. */
+  openLabel: string
 }
 
 const TONE_COUNT = 6
@@ -43,5 +47,8 @@ export function formatShow(show: Show): ShowView {
     imageUrl: show.image?.medium ?? null,
     initials: getInitials(show.name),
     tone: show.id % TONE_COUNT,
+    // TVmaze redirects /shows/<id> to the show's page.
+    url: `https://www.tvmaze.com/shows/${show.id}`,
+    openLabel: `Open ${show.name} on TVmaze`,
   }
 }

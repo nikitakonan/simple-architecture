@@ -26,6 +26,8 @@ describe('formatShow', () => {
       imageUrl: 'https://example.com/m.jpg',
       initials: 'MSW',
       tone: 1,
+      url: 'https://www.tvmaze.com/shows/7',
+      openLabel: 'Open Murder, She Wrote on TVmaze',
     })
   })
 

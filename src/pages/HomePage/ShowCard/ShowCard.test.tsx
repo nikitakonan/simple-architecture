@@ -6,9 +6,11 @@ import { favoritesStore } from '~/stores/favoritesStore'
 import { sessionStore } from '~/stores/sessionStore'
 import { toggleFavorite } from '~/tasks/toggleFavorite'
 
+import { useFlag } from '~/libs/featureFlags/adapters'
 import { ShowCard } from '.'
 
 vi.mock('~/tasks/toggleFavorite')
+vi.mock('~/libs/featureFlags/adapters')
 
 const show: Show = {
   id: 7,
@@ -52,6 +54,24 @@ describe('ShowCard', () => {
     expect(star).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(star)
     expect(toggleFavorite).toHaveBeenCalledWith(show, expect.anything())
+  })
+
+  it('has no link to the show in the classic design', () => {
+    renderCard()
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('links to the show in the new design', () => {
+    vi.mocked(useFlag).mockReturnValue(true)
+    renderCard()
+
+    const link = screen.getByRole('link', {
+      name: 'Open Murder, She Wrote on TVmaze',
+    })
+    expect(link).toHaveAttribute('href', 'https://www.tvmaze.com/shows/7')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveTextContent('Open show')
   })
 
   it('has no star for a guest', () => {

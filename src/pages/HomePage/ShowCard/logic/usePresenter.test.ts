@@ -7,7 +7,10 @@ import { toggleFavorite } from '~/tasks/toggleFavorite'
 
 import { usePresenter } from './usePresenter'
 
+import { useFlag } from '~/libs/featureFlags/adapters'
+
 vi.mock('~/tasks/toggleFavorite')
+vi.mock('~/libs/featureFlags/adapters')
 
 const show: Show = {
   id: 1,
@@ -58,6 +61,26 @@ describe('ShowCard usePresenter', () => {
     result.current.toggleFavorite()
 
     expect(toggleFavorite).toHaveBeenCalledWith(show, expect.anything())
+  })
+
+  it('shows the classic card while the newShowCard flag is off', () => {
+    vi.mocked(useFlag).mockReturnValue(false)
+    const { result } = renderHook(() => usePresenter(props))
+
+    expect(result.current.design).toBe('classic')
+    expect(result.current.openLink).toBeNull()
+  })
+
+  it('shows the new card with a link to the show when it is on', () => {
+    vi.mocked(useFlag).mockReturnValue(true)
+    const { result } = renderHook(() => usePresenter(props))
+
+    expect(useFlag).toHaveBeenCalledWith('newShowCard')
+    expect(result.current.design).toBe('new')
+    expect(result.current.openLink).toEqual({
+      href: 'https://www.tvmaze.com/shows/1',
+      label: 'Open The Office on TVmaze',
+    })
   })
 
   it('keeps the same card while the show does not change', () => {
