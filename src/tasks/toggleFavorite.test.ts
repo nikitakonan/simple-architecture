@@ -1,13 +1,14 @@
 import type { Show } from '~/api/types'
 import { favoritesStore } from '~/stores/favoritesStore'
 import { sessionStore } from '~/stores/sessionStore'
-import { toastStore } from '~/stores/toastStore'
 
 import {
   SAVE_FAVORITE_ERROR,
   SIGN_IN_TO_SAVE,
   toggleFavorite,
 } from './toggleFavorite'
+
+import { getToast } from '~/libs/toast/adapters'
 
 const lost = { id: 1, name: 'Lost' } as Show
 const fargo = { id: 2, name: 'Fargo' } as Show
@@ -18,7 +19,7 @@ function setup(items: Show[] = [lost]) {
   return { addFavorite: vi.fn(), removeFavorite: vi.fn() }
 }
 
-const toastText = () => toastStore.getState().toast?.text
+const toastText = () => getToast()?.text
 
 describe('toggleFavorite', () => {
   it('adds a show, stores the server list and shows a toast', async () => {

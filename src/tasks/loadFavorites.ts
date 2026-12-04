@@ -2,7 +2,8 @@ import type { Favorites } from '~/api/types'
 import { favoritesStore } from '~/stores/favoritesStore'
 
 import { applyFavorites } from './applyFavorites'
-import { showToast } from './showToast'
+
+import { showToast } from '~/libs/toast/adapters'
 
 export const LOAD_FAVORITES_ERROR = 'Couldn’t load your favorites.'
 

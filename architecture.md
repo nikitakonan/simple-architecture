@@ -450,7 +450,7 @@ Tasks are **framework-agnostic**: plain TypeScript functions.
   component state. It takes values as arguments and returns a result (or a
   `Promise` of one).
 - **Tasks use the stores directly**: a task that reads or changes shared state
-  imports the store from `src/stores/` (`favoritesStore`, `toastStore`) and
+  imports the store from `src/stores/` (`favoritesStore`, `sessionStore`) and
   calls `getState()` / `setState()` on it (section 7). Stores are the app's
   database, and tasks are the only code that writes to them.
 - No other direct I/O: a task never calls `fetch`, `localStorage`, `window`,
@@ -459,7 +459,9 @@ Tasks are **framework-agnostic**: plain TypeScript functions.
   the concrete implementation as an argument.
 - It may import domain types with `import type` (for example `Show` from
   `src/api/types.ts`), the stores, and other tasks from the same `tasks/`
-  folder or from `src/tasks/` (`toggleFavorite` calls `showToast` itself).
+  folder or from `src/tasks/` (`toggleFavorite` calls `describeFavoriteChange`
+  itself). Tasks may also call a lib's adapter, like `showToast` from
+  `~/libs/toast/adapters`.
 - It never imports from the view, the presenter, local hooks, or CSS.
 
 ### Depending on abstractions
@@ -613,7 +615,7 @@ call in a task just to pass it through.
 
 ### Stores: `src/stores/`
 
-State that several components share (the favorites, the toast) lives in
+State that several components share (the favorites, the session) lives in
 [zustand](https://zustand.docs.pmnd.rs/) stores. A store is the client's
 **database**: it holds data and nothing else.
 
@@ -704,13 +706,22 @@ src/libs/featureFlags/
   }
   ```
 
-- **The app imports only the adapter** (`~/libs/featureFlags/adapters`),
+- **The app imports only the adapter** (`~/libs/featureFlags/adapters`,
+  `~/libs/toast/adapters`),
   never the core. Replacing the lib (with a vendor SDK, say) or changing its
   API then touches one file, and tests mock one module.
 - Hooks in the core are plain exported functions that take what they work
   on, like `useFlag(client, name)`, the way zustand's
   `useStore(store, selector)` does: Biome refuses hooks made inside a
   factory. The adapter binds them to its instance (`useFlag(name)`).
+
+The libs today:
+
+- `libs/featureFlags`: reads the flags an admin sets on the server and polls
+  for changes (below).
+- `libs/toast`: one short message at a time that hides itself. Tasks call
+  `showToast(text)`, HomePage's presenter reads `useToast()` and renders
+  `~/ui/Toast`; the lib holds the state and the timer, `ui/` the look.
 
 Feature flags are created and switched by an admin on the API server
 (`GET /flags/set?<name>=true|false` in the browser); the app only consumes

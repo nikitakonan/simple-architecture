@@ -1,8 +1,9 @@
 import type { AuthSession } from '~/api/types'
 import { sessionStore } from '~/stores/sessionStore'
-import { showToast } from '~/tasks/showToast'
 
 import { closeLogin } from './closeLogin'
+
+import { showToast } from '~/libs/toast/adapters'
 
 export const LOG_IN_ERROR =
   'Couldn’t sign you in. Check your connection and try again.'

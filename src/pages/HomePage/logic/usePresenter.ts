@@ -9,7 +9,8 @@ import { useBrowseState } from './useBrowseState'
 import { useLoadFavorites } from './useLoadFavorites'
 import { useSearchParam } from './useSearchParam'
 import { useShowsPage } from './useShowsPage'
-import { useToast } from './useToast'
+
+import { useToast } from '~/libs/toast/adapters'
 
 const DEBOUNCE_MS = 400
 const SUGGESTIONS = ['murder', 'office', 'dragon', 'space']

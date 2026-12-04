@@ -1,6 +1,7 @@
 import type { AuthSession } from '~/api/types'
 import { sessionStore } from '~/stores/sessionStore'
-import { showToast } from '~/tasks/showToast'
+
+import { showToast } from '~/libs/toast/adapters'
 
 export const LOG_OUT_DONE = 'Logged out.'
 export const LOG_OUT_ERROR = 'Couldn’t log you out. Try again.'

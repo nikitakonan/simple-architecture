@@ -7,7 +7,8 @@ import { describeFavoriteChange } from './describeFavoriteChange'
 import { isFavorite } from './isFavorite'
 import { isSavingFavorite } from './isSavingFavorite'
 import { type FavoritesApi, saveFavorite } from './saveFavorite'
-import { showToast } from './showToast'
+
+import { showToast } from '~/libs/toast/adapters'
 
 export const SAVE_FAVORITE_ERROR = 'Couldn’t update your favorites. Try again.'
 export const SIGN_IN_TO_SAVE = 'Sign in to save shows to your favorites.'

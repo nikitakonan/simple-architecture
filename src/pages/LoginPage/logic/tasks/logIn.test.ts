@@ -1,8 +1,9 @@
 import { navigationStore } from '~/stores/navigationStore'
 import { sessionStore } from '~/stores/sessionStore'
-import { toastStore } from '~/stores/toastStore'
 
 import { LOG_IN_ERROR, logIn } from './logIn'
+
+import { getToast } from '~/libs/toast/adapters'
 
 const ann = { email: 'ann@example.com' }
 
@@ -17,9 +18,7 @@ describe('logIn', () => {
     expect(api.logIn).toHaveBeenCalledWith('ann@example.com')
     expect(sessionStore.getState()).toEqual({ status: 'ready', user: ann })
     expect(navigationStore.getState().page).toBe('home')
-    expect(toastStore.getState().toast?.text).toBe(
-      'Signed in as ann@example.com',
-    )
+    expect(getToast()?.text).toBe('Signed in as ann@example.com')
   })
 
   it('returns an error and stays on the page when it fails', async () => {

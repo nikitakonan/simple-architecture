@@ -1,8 +1,9 @@
 import type { Show } from '~/api/types'
 import { favoritesStore } from '~/stores/favoritesStore'
-import { toastStore } from '~/stores/toastStore'
 
 import { LOAD_FAVORITES_ERROR, loadFavorites } from './loadFavorites'
+
+import { getToast } from '~/libs/toast/adapters'
 
 const lost = { id: 1, name: 'Lost' } as Show
 
@@ -18,7 +19,7 @@ describe('loadFavorites', () => {
       items: [lost],
       lastApplied: 1,
     })
-    expect(toastStore.getState().toast).toBeNull()
+    expect(getToast()).toBeNull()
   })
 
   it('shows a toast when the favorites fail to load', async () => {
@@ -26,7 +27,7 @@ describe('loadFavorites', () => {
 
     await loadFavorites(api)
 
-    expect(toastStore.getState().toast?.text).toBe(LOAD_FAVORITES_ERROR)
+    expect(getToast()?.text).toBe(LOAD_FAVORITES_ERROR)
   })
 
   it('stays quiet when the load was cancelled', async () => {
@@ -40,6 +41,6 @@ describe('loadFavorites', () => {
 
     await loadFavorites(api, controller.signal)
 
-    expect(toastStore.getState().toast).toBeNull()
+    expect(getToast()).toBeNull()
   })
 })

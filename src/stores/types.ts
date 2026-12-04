@@ -10,11 +10,6 @@ export type FavoritesState = {
   lastApplied: number
 }
 
-export type ToastMessage = { id: number; text: string }
-
-/** The one short message shown at the bottom of the screen. */
-export type ToastState = { toast: ToastMessage | null }
-
 /**
  * Who is signed in. The session itself is an HttpOnly cookie the app can't
  * read, so the server is asked once on start: `checking` until it answers.
