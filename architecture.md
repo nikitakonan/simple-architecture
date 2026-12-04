@@ -7,6 +7,7 @@ pattern, and to keep business rules separate from React:
 | Layer         | Where it lives                    | Responsibility                                                 |
 | ------------- | --------------------------------- | -------------------------------------------------------------- |
 | **Model**     | `src/api/`, `src/hooks/`          | Talking to the API, data types, reusable non-UI hooks          |
+| **Libs**      | `src/libs/<name>/`, `adapters/`   | Standalone modules (like npm packages) and their app adapters  |
 | **Store**     | `src/stores/`                     | App-wide state as plain data (zustand): the client's database  |
 | **Tasks**     | `logic/tasks/`, `src/tasks/`      | Business logic: verb-named functions that use stores, no React |
 | **Presenter** | `logic/usePresenter.ts` of a view | State, effects, event handlers; calls tasks and wires deps in  |
@@ -21,6 +22,7 @@ shown in full as the pattern for the others.
 src/
 ├── api/              # Model: HTTP client and API types (no React)
 ├── hooks/            # React hooks used by more than one component
+├── libs/             # standalone modules, like npm packages, each with adapters/
 ├── stores/           # App-wide state: zustand stores that hold data only
 ├── tasks/            # Business tasks used by more than one component or hook
 ├── ui/               # App-wide UI primitives that know nothing about the domain
@@ -664,6 +666,59 @@ State that several components share (the favorites, the toast) lives in
   presenter. Move it into a store only when another component needs it.
 - `src/test/setup.ts` resets every store after each test.
 
+### Libs: `src/libs/`
+
+A lib is a module that could be an npm package written by you or your team:
+it solves one general problem (feature flags) and knows nothing about this
+app. It can hold functions, hooks, constants and types. Each lib is a
+folder, `src/libs/<name>/`, in two parts:
+
+```
+src/libs/featureFlags/
+├── README.md            # what the lib does and its public API
+├── index.ts             # the lib's public API (the "npm package" entry)
+├── createFeatureFlagsClient.ts, startPolling.ts, useFlag.ts, ...
+└── adapters/
+    └── index.ts         # the adapter: the only part the app imports
+```
+
+- **The core** (everything outside `adapters/`) is standalone. It imports
+  only its own files and npm packages (`react`, `zustand`), never the app
+  (`~/...`, `../`). What it needs from the app, like how to load the flags,
+  it gets as options. The rules for components, presenters and tasks don't
+  apply inside it: it is a black box with its own structure. Files still
+  stay within 120 lines, and every file with logic has a test next to it.
+- **The adapter** (`adapters/`) is where this app meets the lib. It is the
+  only part allowed to import both the app (`~/api/flags`) and the lib's
+  `index.ts` (`../index`). It creates the lib's instance with the app's
+  dependencies and exports the app's own interface:
+
+  ```ts
+  // src/libs/featureFlags/adapters/index.ts (excerpt)
+  const client = createFeatureFlagsClient({
+    load: async (signal) => (await fetchFlags(signal)).flags,
+  })
+
+  export function useFlag(name: string): boolean {
+    return useClientFlag(client, name)
+  }
+  ```
+
+- **The app imports only the adapter** (`~/libs/featureFlags/adapters`),
+  never the core. Replacing the lib (with a vendor SDK, say) or changing its
+  API then touches one file, and tests mock one module.
+- Hooks in the core are plain exported functions that take what they work
+  on, like `useFlag(client, name)`, the way zustand's
+  `useStore(store, selector)` does: Biome refuses hooks made inside a
+  factory. The adapter binds them to its instance (`useFlag(name)`).
+
+Feature flags are created and switched by an admin on the API server
+(`GET /flags/set?<name>=true|false` in the browser); the app only consumes
+them. The App presenter starts the polling (`useFeatureFlagsPolling()`),
+hooks and presenters read a flag with `useFlag('name')`, and a task outside
+React calls `isFlagEnabled('name')`. A flag the server doesn't have is off,
+unless the adapter gives it a `fallback` value.
+
 ## 8. Dependency rules
 
 Imports may only point "down" this list:
@@ -694,6 +749,9 @@ pages  →  components  →  ui
   import a store to read and write it; hooks (shared or local) import a store
   only to read it with `useStore`.
 - Shared hooks (`src/hooks/`) may import shared tasks (`src/tasks/`).
+- A lib's core imports nothing from the app. Its `adapters/` may import the
+  app (like `api/`) and the core's `index.ts`. The rest of the app imports a
+  lib only through its adapter (`~/libs/featureFlags/adapters`).
 - Tasks (`logic/tasks/`, `src/tasks/`) import nothing from React, zustand,
   `hooks/`, views, presenters, or local hooks, and only types from `api/`.
 - A child never imports from its parent. Data goes down through props, and
@@ -806,18 +864,19 @@ pages  →  components  →  ui
 `npm run check` runs Biome, which checks most of these rules automatically. The
 config is in `biome.json`; a custom GritQL rule is in `biome-plugins/`.
 
-| Rule                                                     | Biome check                                                                      |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| At most 120 lines per file (TS, TSX, CSS)                | `style/noExcessiveLinesPerFile`                                                  |
-| Named exports only (except `*.config.ts`)                | `style/noDefaultExport`                                                          |
-| Import a component by its folder, not its inner files    | `style/noRestrictedImports`, all files                                           |
-| A view imports only `./logic/usePresenter` from `logic/` | `style/noRestrictedImports`, override for `src/**/index.tsx`                     |
-| A view calls only `usePresenter()`                       | plugin `biome-plugins/view-only-presenter.grit`                                  |
-| Tasks import no React, hooks, or API implementations     | `style/noRestrictedImports`, override for `src/**/tasks/**`                      |
-| `ui/` doesn't depend on app code                         | `style/noRestrictedImports`, override for `src/ui/**`                            |
-| `components/` never imports from `pages/`                | `style/noRestrictedImports`, override for `src/components/**`                    |
-| `api/` has no React or app imports                       | `style/noRestrictedImports`, override for `src/api/**`                           |
-| Stores hold data only; tasks import them, not zustand    | `style/noRestrictedImports`, overrides for `src/stores/**` and `src/**/tasks/**` |
+| Rule                                                             | Biome check                                                                      |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| At most 120 lines per file (TS, TSX, CSS)                        | `style/noExcessiveLinesPerFile`                                                  |
+| Named exports only (except `*.config.ts`)                        | `style/noDefaultExport`                                                          |
+| Import a component by its folder, not its inner files            | `style/noRestrictedImports`, all files                                           |
+| A view imports only `./logic/usePresenter` from `logic/`         | `style/noRestrictedImports`, override for `src/**/index.tsx`                     |
+| A view calls only `usePresenter()`                               | plugin `biome-plugins/view-only-presenter.grit`                                  |
+| Tasks import no React, hooks, or API implementations             | `style/noRestrictedImports`, override for `src/**/tasks/**`                      |
+| `ui/` doesn't depend on app code                                 | `style/noRestrictedImports`, override for `src/ui/**`                            |
+| `components/` never imports from `pages/`                        | `style/noRestrictedImports`, override for `src/components/**`                    |
+| `api/` has no React or app imports                               | `style/noRestrictedImports`, override for `src/api/**`                           |
+| Stores hold data only; tasks import them, not zustand            | `style/noRestrictedImports`, overrides for `src/stores/**` and `src/**/tasks/**` |
+| Use a lib only through its adapter; its core imports no app code | `style/noRestrictedImports`, all files and overrides for `src/libs/**`           |
 
 Things to know when changing the config:
 

@@ -26,6 +26,6 @@ export default createApp({
   sessions: createMemorySessions(),
   now: Date.now,
   newId: () => crypto.randomUUID(),
-  // In memory too: a restart resets every flag to these defaults.
-  flags: createMemoryFlags({}),
+  // In memory too: an admin creates the flags, and a restart forgets them.
+  flags: createMemoryFlags(),
 })

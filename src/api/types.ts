@@ -4,6 +4,7 @@ export type {
   AuthSession,
   Channel,
   Favorites,
+  FeatureFlags,
   GenreOption,
   LoginRequest,
   Show,

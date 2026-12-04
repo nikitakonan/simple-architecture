@@ -43,6 +43,10 @@
                   "!**/*.module.css"
                 ],
                 "message": "Import a component by its folder, not its inner files."
+              },
+              {
+                "group": ["**/libs/**", "**/libs", "!**/libs/*/adapters"],
+                "message": "Use a lib through its adapter: ~/libs/<name>/adapters."
               }
             ]
           }
@@ -99,6 +103,10 @@
                     "message": "Import a component by its folder, not its inner files."
                   },
                   {
+                    "group": ["**/libs/**", "**/libs", "!**/libs/*/adapters"],
+                    "message": "Use a lib through its adapter: ~/libs/<name>/adapters."
+                  },
+                  {
                     "group": [
                       "**/hooks/**",
                       "**/api/**",
@@ -137,6 +145,10 @@
                     "message": "Import a component by its folder, not its inner files."
                   },
                   {
+                    "group": ["**/libs/**", "**/libs", "!**/libs/*/adapters"],
+                    "message": "Use a lib through its adapter: ~/libs/<name>/adapters."
+                  },
+                  {
                     "group": ["**/pages/**", "**/pages"],
                     "message": "components/ must not import from pages/."
                   }
@@ -164,6 +176,10 @@
                       "!**/*.module.css"
                     ],
                     "message": "Import a component by its folder, not its inner files."
+                  },
+                  {
+                    "group": ["**/libs/**", "**/libs", "!**/libs/*/adapters"],
+                    "message": "Use a lib through its adapter: ~/libs/<name>/adapters."
                   },
                   {
                     "group": [
@@ -206,6 +222,10 @@
                       "!**/*.module.css"
                     ],
                     "message": "Import a component by its folder, not its inner files."
+                  },
+                  {
+                    "group": ["**/libs/**", "**/libs", "!**/libs/*/adapters"],
+                    "message": "Use a lib through its adapter: ~/libs/<name>/adapters."
                   },
                   {
                     "group": [
@@ -323,6 +343,10 @@
                     "message": "Import a component by its folder, not its inner files."
                   },
                   {
+                    "group": ["**/libs/**", "**/libs", "!**/libs/*/adapters"],
+                    "message": "Use a lib through its adapter: ~/libs/<name>/adapters."
+                  },
+                  {
                     "group": [
                       "**/hooks/**",
                       "**/tasks/**",
@@ -335,6 +359,55 @@
                   {
                     "group": ["**/api/**", "**/api", "!**/api/types"],
                     "message": "Stores import only types from api/types."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/libs/**", "!src/libs/*/adapters/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["~/**", "../**"],
+                    "message": "A lib is standalone, like an npm package: import only its own files and packages. App code goes in its adapters/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/libs/*/adapters/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/components/*/**",
+                      "**/ui/*/**",
+                      "**/pages/*/**",
+                      "!**/*.module.css"
+                    ],
+                    "message": "Import a component by its folder, not its inner files."
+                  },
+                  {
+                    "group": ["**/libs/**", "**/libs", "!**/libs/*/adapters"],
+                    "message": "An adapter uses its own lib through relative imports (../index)."
                   }
                 ]
               }
