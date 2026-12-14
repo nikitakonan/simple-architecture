@@ -1,8 +1,10 @@
 // The server owns the API contract; the app imports its types from here.
 export type {
+  AnalyticsEvent,
   ApiError,
   AuthSession,
   Channel,
+  EventsBatch,
   Favorites,
   FeatureFlags,
   GenreOption,

@@ -1,6 +1,7 @@
 import type { ApiError } from './types'
 
-function baseUrl(): string {
+/** The address of the API server, without a slash at the end. */
+export function baseUrl(): string {
   const url = import.meta.env.VITE_API_URL
   if (!url) throw new Error('VITE_API_URL is not set.')
   return url.replace(/\/+$/, '')
