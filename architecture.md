@@ -10,6 +10,7 @@ pattern, and to keep business rules separate from React:
 | **Libs**      | `src/libs/<name>/`, `adapters/`   | Standalone modules (like npm packages) and their app adapters  |
 | **Store**     | `src/stores/`                     | App-wide state as plain data (zustand): the client's database  |
 | **Tasks**     | `logic/tasks/`, `src/tasks/`      | Business logic: verb-named functions that use stores, no React |
+| **Utils**     | `logic/utils/`, `src/utils/`      | Small technical helper functions, no React                     |
 | **Presenter** | `logic/usePresenter.ts` of a view | State, effects, event handlers; calls tasks and wires deps in  |
 | **View**      | `index.tsx` of a component folder | Rendering only: takes data from the presenter or props         |
 
@@ -25,6 +26,7 @@ src/
 ├── libs/             # standalone modules, like npm packages, each with adapters/
 ├── stores/           # App-wide state: zustand stores that hold data only
 ├── tasks/            # Business tasks used by more than one component or hook
+├── utils/            # Utils used by more than one component (none yet)
 ├── ui/               # App-wide UI primitives that know nothing about the domain
 ├── components/       # Domain components shared by pages (none yet)
 ├── pages/
@@ -36,9 +38,10 @@ src/
 │       │   ├── usePresenter.ts
 │       │   ├── usePresenter.test.ts
 │       │   ├── useShowsPage.ts       # a local hook, used only by this presenter
-│       │   └── tasks/                # business logic: plain TS, no React
-│       │       ├── getHomeView.ts
-│       │       └── getHomeView.test.ts
+│       │   ├── tasks/                # business logic: plain TS, no React
+│       │   │   ├── getHomeView.ts
+│       │   │   └── getHomeView.test.ts
+│       │   └── utils/                # small helper functions (if needed)
 │       ├── ShowCard/                 # a child used only by HomePage: same layout
 │       └── components/               # children reused inside HomePage's subtree
 ├── test/setup.ts     # jest-dom matchers, cleanup, store resets
@@ -73,6 +76,7 @@ A component folder is named after the component (PascalCase) and contains:
 | `logic/usePresenter.test.ts` | if logic | Tests for the presenter, with `renderHook`                   |
 | `logic/useSomething.ts`      | optional | Local hooks the presenter is split into (see section 5)      |
 | `logic/tasks/someTask.ts`    | optional | Business tasks the presenter calls (see section 6)           |
+| `logic/utils/someUtil.ts`    | optional | Small helper functions (see section 6)                       |
 | `Child/`                     | optional | Child components that are used once (see section 3)          |
 | `components/`                | optional | Child components that are reused in this subtree             |
 
@@ -158,7 +162,7 @@ The view (`index.tsx`) only renders. It:
 - maps the presenter's values to JSX and connects event handlers;
 - doesn't compute derived data (filtering, slicing, counting); the presenter
   returns it ready to render;
-- never imports anything else from `logic/` (local hooks, tasks).
+- never imports anything else from `logic/` (local hooks, tasks, utils).
 
 The presenter (`logic/usePresenter.ts`):
 
@@ -577,6 +581,27 @@ Pass the API in when a task coordinates it with other work (an API call plus
 a store update and a toast, as in `toggleFavorite`); don't wrap a single API
 call in a task just to pass it through.
 
+### Utils: `logic/utils/`
+
+A **util** is a small helper function. Extract one when a function is
+repeated, or when moving code out makes the caller easier to read. A util is
+a technical helper (`formatDate`); a business rule is a task.
+
+- **Usually one function per file**, named with a verb, in a file with the
+  same name: `logic/utils/formatDate.ts` exports `formatDate`.
+- **Closely related functions may share a file** named after what they work
+  on: `logic/utils/currentTab.ts` exports `getCurrentTab` and
+  `setCurrentTab`.
+- **A util that belongs to another layer lives in that layer's folder**:
+  `src/api/request.ts` holds the request helper that the API modules share.
+- A util is plain TypeScript with no React; a helper that needs React is a
+  hook.
+- A util in `logic/utils/` is private to its component: only files in the
+  same `logic/` folder import it. When a second component or a shared task or
+  hook needs it, move it to `src/utils/` and import it as `~/utils/<name>`.
+- Views and `ui/` don't import utils; the presenter returns values ready to
+  render.
+
 ## 7. Model layer: `api/` and `hooks/`
 
 - `src/api/` holds plain TypeScript with no React: request functions, response
@@ -765,6 +790,9 @@ pages  →  components  →  ui
   lib only through its adapter (`~/libs/featureFlags/adapters`).
 - Tasks (`logic/tasks/`, `src/tasks/`) import nothing from React, zustand,
   `hooks/`, views, presenters, or local hooks, and only types from `api/`.
+- Utils (`logic/utils/`, `src/utils/`) import nothing from React, hooks,
+  tasks, presenters, or views. Presenters, hooks, and tasks import them;
+  `logic/utils/` only from inside the same `logic/` folder.
 - A child never imports from its parent. Data goes down through props, and
   events come up through callbacks.
 - A view imports `./logic/usePresenter`, child components, and its CSS module.
@@ -862,6 +890,8 @@ pages  →  components  →  ui
   they're reused): functions named with a verb, plain TypeScript, no React,
   stores used directly, other dependencies passed in as abstractions, each
   with its own test.
+- [ ] Put repeated or hard-to-read helper code in utils under `logic/utils/`
+  (or `src/utils/` when several components need them).
 - [ ] Make sure the view calls only `usePresenter()` / `usePresenter(props)`
   (or no hook at all) and renders.
 - [ ] Keep every file at 120 lines or fewer; split views into children,
@@ -913,5 +943,7 @@ checklist above:
 - a presenter returns no JSX and imports no CSS;
 - business rules live in tasks, not inline in presenters or hooks;
 - a task's name is a verb;
+- utils are placed and named by the rules in section 6, and hold no business
+  rules;
 - a task uses the stores directly and receives its other dependencies (the
   API) as arguments instead of importing them.
