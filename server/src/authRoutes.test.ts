@@ -20,6 +20,7 @@ function setup() {
     now: () => time,
     newId: () => `id-${++ids}`,
     flags: createMemoryFlags(),
+    events: { add: vi.fn(), list: vi.fn() },
   })
   const call = (method: string, path: string, init: RequestInit = {}) =>
     app.request(path, { method, ...init }, ENV)

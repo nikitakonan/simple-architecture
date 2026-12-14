@@ -16,6 +16,7 @@ export function setup(initial: Record<string, boolean> = {}) {
     lookupShow: vi.fn(),
     ...AUTH_DEPS,
     flags: createMemoryFlags(initial),
+    events: { add: vi.fn(), list: vi.fn() },
   })
   return (path: string, init: RequestInit = {}) =>
     app.request(path, init, { ALLOWED_ORIGINS: ORIGIN })

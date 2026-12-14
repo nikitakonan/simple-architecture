@@ -26,6 +26,7 @@ export function setup(
     ...AUTH_DEPS,
     sessions: createMemorySessions(),
     flags: createMemoryFlags(),
+    events: { add: vi.fn(), list: vi.fn() },
   })
   const request = (method: string, path: string, headers: HeadersInit) =>
     app.request(path, { method, headers }, ENV)

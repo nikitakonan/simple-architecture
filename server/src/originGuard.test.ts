@@ -13,6 +13,7 @@ function setup() {
     lookupShow: vi.fn(),
     ...AUTH_DEPS,
     flags: createMemoryFlags(),
+    events: { add: vi.fn(), list: vi.fn() },
   })
   return (method: string, path: string, headers: HeadersInit = {}) =>
     app.request(path, { method, headers }, ENV)

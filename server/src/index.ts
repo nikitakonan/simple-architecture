@@ -2,6 +2,7 @@ import { cacheSearch } from './tasks/cacheSearch'
 
 import { createApp } from './app'
 import { createMemoryCache } from './cache/memoryCache'
+import { createMemoryEvents } from './events/memoryEvents'
 import { createMemoryFavorites } from './favorites/memoryFavorites'
 import { createMemoryFlags } from './flags/memoryFlags'
 import { createMemorySessions } from './sessions/memorySessions'
@@ -28,4 +29,6 @@ export default createApp({
   newId: () => crypto.randomUUID(),
   // In memory too: an admin creates the flags, and a restart forgets them.
   flags: createMemoryFlags(),
+  // The latest analytics events, in memory like the rest.
+  events: createMemoryEvents({ maxEvents: 1000 }),
 })

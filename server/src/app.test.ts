@@ -30,6 +30,7 @@ function setup(search = vi.fn().mockResolvedValue(RESULTS)) {
     lookupShow: vi.fn(),
     ...AUTH_DEPS,
     flags: createMemoryFlags(),
+    events: { add: vi.fn(), list: vi.fn() },
   })
   const get = (path: string, headers?: HeadersInit) =>
     app.request(path, { headers }, ENV)

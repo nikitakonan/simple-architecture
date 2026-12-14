@@ -6,6 +6,7 @@ import { parseShowsQuery } from './tasks/parseShowsQuery'
 
 import { type AuthDeps, authRoutes } from './authRoutes'
 import type { ApiError, ShowsPage } from './contract'
+import { type EventsDeps, eventsRoutes } from './eventsRoutes'
 import { type FavoritesDeps, favoritesRoutes } from './favoritesRoutes'
 import { type FlagsDeps, flagsRoutes } from './flagsRoutes'
 import { originGuard } from './originGuard'
@@ -13,11 +14,14 @@ import { originGuard } from './originGuard'
 export type Env = {
   /** Comma-separated origins allowed to call the API from a browser. */
   ALLOWED_ORIGINS?: string
+  /** `true` opens `GET /events`. Only the local `npm run dev` sets it. */
+  EVENTS_READABLE?: string
 }
 
 export type AppDeps = FavoritesDeps &
   AuthDeps &
-  FlagsDeps & {
+  FlagsDeps &
+  EventsDeps & {
     search: SearchShows
   }
 
@@ -42,6 +46,7 @@ export function createApp({
   now,
   newId,
   flags,
+  events,
 }: AppDeps) {
   const app = new Hono<{ Bindings: Env }>()
 
@@ -90,6 +95,7 @@ export function createApp({
   )
   app.route('/auth', authRoutes({ sessions, now, newId }))
   app.route('/flags', flagsRoutes({ flags }))
+  app.route('/events', eventsRoutes({ events, now }))
 
   app.notFound((c) => c.json({ error: 'Not found.' } satisfies ApiError, 404))
 

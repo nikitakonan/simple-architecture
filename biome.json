@@ -267,6 +267,8 @@
                       "hono/**",
                       "../app",
                       "../cache/**",
+                      "../events/**",
+                      "../eventsRoutes",
                       "../favorites/**",
                       "../favoritesRoutes",
                       "../flags/**",

@@ -1,5 +1,6 @@
 /**
- * The public contract of the API: what `GET /shows`, `/favorites`, `/auth` and `/flags` return.
+ * The public contract of the API: what `GET /shows`, `/favorites`, `/auth` and
+ * `/flags` return, and what `POST /events` takes.
  * The frontend relies on these types, so change them together with it.
  */
 
@@ -64,6 +65,29 @@ export type Favorites = {
  */
 export type FeatureFlags = {
   flags: Record<string, boolean>
+}
+
+export type EventValue = string | number | boolean | null
+
+/** One thing the user did. It never holds an email or who is signed in. */
+export type AnalyticsEvent = {
+  id: string
+  /** What happened, like `favorite_added`. */
+  name: string
+  /** When it happened by the client's clock, in ms since 1970. */
+  time: number
+  /** Random ids of the browser and of the visit, not of a user. */
+  visitorId: string
+  visitId: string
+  /** Sent with every event: the page, whether someone is signed in... */
+  context: Record<string, EventValue>
+  /** Details of this kind of event, like `showId`. */
+  props: Record<string, EventValue>
+}
+
+/** Body of `POST /events`, sent as `text/plain`. It answers `204`. */
+export type EventsBatch = {
+  events: AnalyticsEvent[]
 }
 
 /** Body of every non-2xx response. */
