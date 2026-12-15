@@ -1,5 +1,6 @@
 import { Toast } from '~/ui/Toast'
 
+import { AnalyticsLink } from './AnalyticsLink'
 import { EmptyState } from './EmptyState'
 import { ErrorState } from './ErrorState'
 import { Favorites } from './Favorites'
@@ -22,6 +23,7 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <Header>
+        <AnalyticsLink />
         {presenter.isSignedIn && <Favorites />}
         <UserMenu />
       </Header>

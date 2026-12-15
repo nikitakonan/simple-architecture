@@ -20,6 +20,6 @@ export type SessionState = {
 }
 
 /** The pages of the app. There is no router: the page is just state. */
-export type Page = 'home' | 'login'
+export type Page = 'home' | 'login' | 'analytics'
 
 export type NavigationState = { page: Page }

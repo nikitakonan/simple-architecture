@@ -1,5 +1,6 @@
 import { usePresenter } from './logic/usePresenter'
 
+import { AnalyticsPage } from '~/pages/AnalyticsPage'
 import { HomePage } from '~/pages/HomePage'
 import { LoginPage } from '~/pages/LoginPage'
 
@@ -7,5 +8,7 @@ import { LoginPage } from '~/pages/LoginPage'
 export function App() {
   const { page } = usePresenter()
 
-  return page === 'login' ? <LoginPage /> : <HomePage />
+  if (page === 'login') return <LoginPage />
+  if (page === 'analytics') return <AnalyticsPage />
+  return <HomePage />
 }

@@ -11,6 +11,7 @@ A small React app for searching and browsing TV shows with the public [TVmaze AP
 - [x] **Sign-in:** a separate login page with a single email field (no password, sign-up or recovery). The API server starts a session and keeps its id in an `HttpOnly` cookie. The header shows the signed-in email and a "Log out" button. Search works without signing in.
 - [x] **Personal favorites:** each signed-in user has their own favorites list, kept on the server by email (`GET /favorites`, `PUT`/`DELETE /favorites/:id` answer `401` without a session). Logging out and signing in again with the same email brings the list back. A guest can search and browse, but the cards have no star and the "Favorites" button is hidden. The lists live in Worker memory (`server/src/favorites/memoryFavorites.ts`), so a restart empties them.
 - [x] **Analytics:** every meaningful action (pages, typing, searches, filters, pagination, favorites, sign-in and sign-out) and every uncaught browser error is sent to the API server as an event, without a third-party service. See [Analytics](#analytics).
+- [x] **Analytics page:** the "Analytics" link in the header (or `/#analytics`) lists the signed-in users with events and one group for everything done without signing in; clicking one shows their history, the newest first. See [Analytics](#analytics).
 - [x] **Stretch goal:** data fetching is written by hand, without `useQuery`.
 
 ## Tech stack
@@ -57,7 +58,7 @@ src/
   App/                    # app shell: checks the session, shows HomePage or LoginPage
   index.css               # global styles (reset, root variables)
   api/                    # Model: API client (shows.ts) and types (no React)
-  hooks/                  # shared non-UI hooks: useDebounce, useShowsPage
+  hooks/                  # shared non-UI hooks: useDebounce, useRequest
   tasks/                  # shared business tasks (plain TS): toggleFavorite
   ui/                     # generic UI primitives with no domain knowledge (Chip)
   components/             # shared components that know the domain (ErrorState)
@@ -131,7 +132,7 @@ Pushing changes under `server/` to `main` deploys the Worker through `.github/wo
 
 The client lib `src/libs/analytics/` collects events and sends them in batches to `POST /events`: 5 seconds after the first event, at 10 events, or when the tab is hidden or closed. It uses `navigator.sendBeacon`, which the browser delivers even while the tab closes. The body is JSON sent as `text/plain`, so there is no CORS preflight. If the beacon queue is full, it falls back to `fetch` with `keepalive`. A failed batch is not sent again: a lost event is better than one counted twice.
 
-Every event has a random visitor id (`localStorage`), a visit id (`sessionStorage`), the time, and a context: the page, whether someone is signed in (`null` while the session is still being checked), the `newShowCard` flag and `appVersion` (the short commit hash of the build). Events are anonymous: no email, even though the beacon also carries the session cookie, which the server doesn't read.
+Every event has a random visitor id (`localStorage`), a visit id (`sessionStorage`), the time, and a context: the page, whether someone is signed in (`null` while the session is still being checked), the `newShowCard` flag and `appVersion` (the short commit hash of the build). The client never sends an email: the beacon carries the session cookie, and the server stores each event with the email of the user signed in (`userEmail`), or `null` for a guest. An event the client marked `isSignedIn: false` stays anonymous even if a session started before it was sent.
 
 | Area      | Events                                                                                                                                                                                     |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -142,7 +143,15 @@ Every event has a random visitor id (`localStorage`), a visit id (`sessionStorag
 | Sign-in   | `login_opened`, `login_abandoned`, `login_succeeded`, `login_failed` (empty, invalid email or request failed), `logged_out`                                                                |
 | Errors    | `exception_thrown`: errors and rejected promises nobody caught, each once and at most 10 per page load                                                                                     |
 
-The full list with every detail is typed in `src/libs/analytics/adapters/events.ts`. The server checks each batch (`server/src/tasks/parseEvents.ts`) and keeps the latest 1000 events in Worker memory. `GET /events` lists them only in local development (`npm run dev:local`, then http://localhost:8787/events); the deployed API answers `404`, because searches are people's own words.
+The full list with every detail is typed in `src/libs/analytics/adapters/events.ts`. The server checks each batch (`server/src/tasks/parseEvents.ts`) and keeps the latest 1000 events in Worker memory. The analytics page reads them by user from `/analytics`:
+
+```
+GET /analytics/users                 → { users: [{ email, eventCount, visitCount, lastSeenAt }], anonymous: { eventCount, visitCount, lastSeenAt } }
+GET /analytics/users/:email/events   → { events } (newest first)
+GET /analytics/anonymous/events      → { events } (newest first)
+```
+
+Like `GET /flags/set`, these routes have no access control: anyone with the API's address can read the emails and searches. The raw `GET /events` list stays local-only (`npm run dev:local`, then http://localhost:8787/events).
 
 The production build writes source maps without linking them from the bundle. The deploy workflow takes them out of the site and keeps them as a `sourcemaps-<commit>` download on the run for 90 days, to read the stack of a reported error.
 

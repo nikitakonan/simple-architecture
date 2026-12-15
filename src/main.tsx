@@ -1,6 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+
+import { followUrl } from '~/tasks/followUrl'
+
 import { App } from './App'
 
 import { startAnalytics } from '~/libs/analytics/adapters'
@@ -11,6 +14,7 @@ if (!rootElement) {
 }
 
 startAnalytics()
+followUrl()
 
 createRoot(rootElement).render(
   <StrictMode>

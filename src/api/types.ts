@@ -1,6 +1,10 @@
 // The server owns the API contract; the app imports its types from here.
 export type {
+  ActivitySummary,
   AnalyticsEvent,
+  AnalyticsHistory,
+  AnalyticsUser,
+  AnalyticsUsers,
   ApiError,
   AuthSession,
   Channel,
@@ -9,6 +13,7 @@ export type {
   FeatureFlags,
   GenreOption,
   LoginRequest,
+  RecordedEvent,
   Show,
   ShowImage,
   ShowsPage,

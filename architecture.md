@@ -417,8 +417,9 @@ A presenter can import:
   `HomePage/logic/useShowsPage.ts`, `ShowCard/logic/useFavoriteStatus.ts`.
   Use these for React logic that belongs to this component only, including
   reading a store.
-- **Shared hooks from `src/hooks/`**: `useDebounce`. Use these for React logic
-  that more than one component needs.
+- **Shared hooks from `src/hooks/`**: `useDebounce`, `useRequest` (loads data
+  with an `AbortController`: the app's own small `useQuery`). Use these for
+  React logic that more than one component needs.
 
 Rules for local hooks:
 
