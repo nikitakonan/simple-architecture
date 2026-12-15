@@ -4,6 +4,7 @@ import { cors } from 'hono/cors'
 import { browseShows, type SearchShows } from './tasks/browseShows'
 import { parseShowsQuery } from './tasks/parseShowsQuery'
 
+import { analyticsRoutes } from './analyticsRoutes'
 import { type AuthDeps, authRoutes } from './authRoutes'
 import type { ApiError, ShowsPage } from './contract'
 import { type EventsDeps, eventsRoutes } from './eventsRoutes'
@@ -95,7 +96,8 @@ export function createApp({
   )
   app.route('/auth', authRoutes({ sessions, now, newId }))
   app.route('/flags', flagsRoutes({ flags }))
-  app.route('/events', eventsRoutes({ events, now }))
+  app.route('/events', eventsRoutes({ events, now, sessions }))
+  app.route('/analytics', analyticsRoutes({ events }))
 
   app.notFound((c) => c.json({ error: 'Not found.' } satisfies ApiError, 404))
 

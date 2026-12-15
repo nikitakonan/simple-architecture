@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { fakeEvent } from '../tasks/testing/fakeEvent'
+import { fakeRecordedEvent } from '../tasks/testing/fakeRecordedEvent'
 
 import { createMemoryEvents } from './memoryEvents'
 
-const stored = (id: string) => ({ ...fakeEvent({ id }), receivedAt: 1 })
+const stored = (id: string) => fakeRecordedEvent({ id })
 
 describe('createMemoryEvents', () => {
   it('keeps events in the order they were added', async () => {

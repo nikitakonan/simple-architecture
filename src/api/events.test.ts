@@ -48,7 +48,7 @@ describe('events API', () => {
       method: 'POST',
       body: BODY,
       keepalive: true,
-      credentials: 'omit',
+      credentials: 'include',
     })
   })
 })

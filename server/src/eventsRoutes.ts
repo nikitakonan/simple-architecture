@@ -1,12 +1,16 @@
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
+import { getCookie } from 'hono/cookie'
 
+import { findSession } from './tasks/findSession'
 import { parseEvents } from './tasks/parseEvents'
 import { type RecordEventsDeps, recordEvents } from './tasks/recordEvents'
+import type { SessionStore } from './tasks/startSession'
 
+import { SESSION_COOKIE } from './authRoutes'
 import type { ApiError } from './contract'
 
-export type EventsDeps = RecordEventsDeps
+export type EventsDeps = RecordEventsDeps & { sessions: SessionStore }
 
 type EventsEnv = { Bindings: { EVENTS_READABLE?: string } }
 
@@ -15,9 +19,10 @@ const MAX_BODY_BYTES = 64 * 1024
 
 /**
  * `/events`: analytics events from the client. HTTP only. A beacon always
- * sends the session cookie; nothing here reads it, so events stay anonymous.
+ * sends the session cookie, which says whose events they are: the client
+ * itself never sends an email.
  */
-export function eventsRoutes({ events, now }: EventsDeps) {
+export function eventsRoutes({ events, now, sessions }: EventsDeps) {
   const routes = new Hono<EventsEnv>()
 
   // The body is JSON sent as `text/plain`, which needs no CORS preflight.
@@ -34,13 +39,15 @@ export function eventsRoutes({ events, now }: EventsDeps) {
       if (!batch.ok) {
         return c.json({ error: batch.error } satisfies ApiError, 400)
       }
-      await recordEvents(batch.value, { events, now })
+      const id = getCookie(c, SESSION_COOKIE)
+      const user = await findSession(id, { sessions, now })
+      await recordEvents(batch.value, user?.email ?? null, { events, now })
       return c.body(null, 204)
     },
   )
 
-  // For checking events during development. Searches are people's own words,
-  // so the deployed API keeps this closed.
+  // Every raw event, for checking them during development. The analytics page
+  // reads them by user from `/analytics` instead.
   routes.get('/', async (c) => {
     if (c.env?.EVENTS_READABLE !== 'true') return c.notFound()
     c.header('Cache-Control', 'no-store')

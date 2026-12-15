@@ -1,7 +1,6 @@
-import type { AnalyticsEvent } from '../contract'
+import type { AnalyticsEvent, RecordedEvent } from '../contract'
 
-/** An event with the server's time: a client's clock can be wrong. */
-export type StoredEvent = AnalyticsEvent & { receivedAt: number }
+export type StoredEvent = RecordedEvent
 
 /** Where analytics events are kept. */
 export type EventsStore = {
@@ -15,11 +14,23 @@ export type RecordEventsDeps = {
   now: () => number
 }
 
-/** Stores a batch of events, stamped with the time it arrived. */
+/**
+ * Stores a batch of events, stamped with the time it arrived and with
+ * `userEmail`, who the session cookie says is signed in. An event the client
+ * marked as a guest's stays anonymous: it may have waited in the batch while
+ * the user signed in.
+ */
 export async function recordEvents(
   batch: AnalyticsEvent[],
+  userEmail: string | null,
   { events, now }: RecordEventsDeps,
 ): Promise<void> {
   const receivedAt = now()
-  await events.add(batch.map((event) => ({ ...event, receivedAt })))
+  await events.add(
+    batch.map((event) => ({
+      ...event,
+      receivedAt,
+      userEmail: event.context.isSignedIn === false ? null : userEmail,
+    })),
+  )
 }

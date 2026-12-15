@@ -266,6 +266,7 @@
                     "group": [
                       "hono/**",
                       "../app",
+                      "../analyticsRoutes",
                       "../cache/**",
                       "../events/**",
                       "../eventsRoutes",
