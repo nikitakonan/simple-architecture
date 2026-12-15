@@ -6,7 +6,7 @@ import { Poster } from './Poster'
 import styles from './ShowCard.module.css'
 
 export function ShowCard(props: ShowCardProps) {
-  const { card, design, openLink, ...favorite } = usePresenter(props)
+  const { card, design, openLink, trackOpen, ...favorite } = usePresenter(props)
 
   return (
     <li className={styles.card} data-design={design}>
@@ -46,6 +46,7 @@ export function ShowCard(props: ShowCardProps) {
           target="_blank"
           rel="noreferrer"
           aria-label={openLink.label}
+          onClick={trackOpen}
         >
           Open show
         </a>

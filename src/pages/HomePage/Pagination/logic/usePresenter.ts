@@ -1,3 +1,5 @@
+import { track } from '~/libs/analytics/adapters'
+
 export type PaginationProps = {
   page: number
   pageCount: number
@@ -16,14 +18,19 @@ export function usePresenter({
     isCurrent: index + 1 === page,
   }))
 
+  const move = (to: number, control: 'previous' | 'next' | 'number') => {
+    if (to !== page) track('results_page_changed', { from: page, to, control })
+    onChange(to)
+  }
+
   return {
     rangeLabel,
     hasControls: pageCount > 1,
     pages,
     canGoBack: page > 1,
     canGoForward: page < pageCount,
-    goBack: () => onChange(page - 1),
-    goForward: () => onChange(page + 1),
-    goTo: onChange,
+    goBack: () => move(page - 1, 'previous'),
+    goForward: () => move(page + 1, 'next'),
+    goTo: (number: number) => move(number, 'number'),
   }
 }

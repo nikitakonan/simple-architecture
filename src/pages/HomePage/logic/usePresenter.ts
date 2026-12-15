@@ -1,18 +1,17 @@
 import type { ShowsPage } from '~/api/types'
-import { useDebounce } from '~/hooks/useDebounce'
 import { useSignedInEmail } from '~/hooks/useSignedInEmail'
 import { describeRange } from './tasks/describeRange'
 import { describeResults } from './tasks/describeResults'
 import { getHomeView } from './tasks/getHomeView'
+import { trackGenreChange } from './tasks/trackGenreChange'
 
 import { useBrowseState } from './useBrowseState'
 import { useLoadFavorites } from './useLoadFavorites'
-import { useSearchParam } from './useSearchParam'
+import { useSearchQuery } from './useSearchQuery'
 import { useShowsPage } from './useShowsPage'
 
 import { useToast } from '~/libs/toast/adapters'
 
-const DEBOUNCE_MS = 400
 const SUGGESTIONS = ['murder', 'office', 'dragon', 'space']
 const ERROR_MESSAGE =
   'Couldn’t load the shows. Check your connection and try again.'
@@ -32,19 +31,15 @@ const NO_RESULTS: ShowsPage = {
 }
 
 export function usePresenter() {
-  const [query, setQuery] = useSearchParam('q')
-  const debouncedQuery = useDebounce(query, DEBOUNCE_MS)
-  const hasQuery = query.trim() !== ''
-  // Clearing the field resets right away instead of waiting for the debounce.
-  const searchQuery = hasQuery ? debouncedQuery.trim() : ''
+  const search = useSearchQuery()
+  const { searchQuery, hasQuery } = search
 
   // The server filters and paginates; the page only keeps what is selected.
   const { genre, page, selectGenre, setPage } = useBrowseState(searchQuery)
-  const { data, status, retry } = useShowsPage({
-    query: searchQuery,
-    genre,
-    page,
-  })
+  const { data, status, retry } = useShowsPage(
+    { query: searchQuery, genre, page },
+    search.source,
+  )
   const results = data ?? NO_RESULTS
   // The favorites live in a shared store, loaded for whoever is signed in.
   const email = useSignedInEmail()
@@ -58,11 +53,21 @@ export function usePresenter() {
   // Loading another page or genre of the same search isn't "searching".
   const isNewSearch = status === 'loading' && results.query !== searchQuery
 
+  const changeGenre = (
+    next: string | null,
+    resetSource: 'all_chip' | 'reset_button',
+  ) => {
+    const { genres } = results
+    trackGenreChange({ selected: genre, next, genres, resetSource })
+    selectGenre(next)
+  }
+
   return {
-    query,
-    changeQuery: setQuery,
-    clearQuery: () => setQuery(''),
-    isSearching: hasQuery && (query !== debouncedQuery || isNewSearch),
+    query: search.query,
+    changeQuery: search.typeQuery,
+    pickSuggestion: search.pickSuggestion,
+    clearQuery: search.clearQuery,
+    isSearching: hasQuery && (search.isWaiting || isNewSearch),
     view,
     isRefreshing: view === 'results' && status === 'loading',
     searchedFor: results.query,
@@ -72,8 +77,8 @@ export function usePresenter() {
     suggestions: SUGGESTIONS,
     genres: results.genres,
     selectedGenre: genre,
-    selectGenre,
-    resetGenre: () => selectGenre(null),
+    selectGenre: (next: string | null) => changeGenre(next, 'all_chip'),
+    resetGenre: () => changeGenre(null, 'reset_button'),
     totalCount: results.totalCount,
     resultsLabel: describeResults({
       total: results.totalCount,
@@ -81,6 +86,8 @@ export function usePresenter() {
       genre: results.genre,
     }),
     visibleShows: results.items,
+    /** The place of the first visible show among all the results, from 1. */
+    firstPosition: results.firstIndex + 1,
     page,
     pageCount: results.pageCount,
     setPage,

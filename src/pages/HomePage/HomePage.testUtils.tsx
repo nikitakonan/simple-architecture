@@ -25,6 +25,7 @@ export const show: Show = {
 export const base: Presenter = {
   query: '',
   changeQuery: vi.fn(),
+  pickSuggestion: vi.fn(),
   clearQuery: vi.fn(),
   isSearching: false,
   view: 'idle',
@@ -40,6 +41,7 @@ export const base: Presenter = {
   totalCount: 0,
   resultsLabel: '',
   visibleShows: [],
+  firstPosition: 1,
   page: 1,
   pageCount: 1,
   setPage: vi.fn(),

@@ -2,6 +2,8 @@ import { renderHook } from '@testing-library/react'
 
 import { usePresenter } from './usePresenter'
 
+import { track } from '~/libs/analytics/adapters'
+
 function setup(page: number, pageCount: number) {
   const onChange = vi.fn()
   const { result } = renderHook(() =>
@@ -39,5 +41,20 @@ describe('Pagination usePresenter', () => {
     expect(onChange).toHaveBeenLastCalledWith(1)
     presenter.goForward()
     expect(onChange).toHaveBeenLastCalledWith(3)
+  })
+
+  it('tracks a move to another page and how it was made', () => {
+    const { presenter } = setup(2, 4)
+
+    presenter.goBack()
+    presenter.goForward()
+    presenter.goTo(4)
+    presenter.goTo(2) // already there
+
+    expect(vi.mocked(track).mock.calls).toEqual([
+      ['results_page_changed', { from: 2, to: 1, control: 'previous' }],
+      ['results_page_changed', { from: 2, to: 3, control: 'next' }],
+      ['results_page_changed', { from: 2, to: 4, control: 'number' }],
+    ])
   })
 })

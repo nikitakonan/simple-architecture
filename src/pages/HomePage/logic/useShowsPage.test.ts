@@ -21,7 +21,7 @@ describe('useShowsPage', () => {
   })
 
   it('stays idle and sends no request for an empty query', () => {
-    const { result } = renderHook(() => useShowsPage(request('   ')))
+    const { result } = renderHook(() => useShowsPage(request('   '), 'typed'))
 
     expect(result.current.status).toBe('idle')
     expect(fetchShowsPage).not.toHaveBeenCalled()
@@ -29,7 +29,9 @@ describe('useShowsPage', () => {
 
   it('loads and then returns the page', async () => {
     vi.mocked(fetchShowsPage).mockResolvedValue(PAGE)
-    const { result } = renderHook(() => useShowsPage(request(' murder ', 2)))
+    const { result } = renderHook(() =>
+      useShowsPage(request(' murder ', 2), 'typed'),
+    )
 
     expect(result.current.status).toBe('loading')
     await waitFor(() => expect(result.current.status).toBe('success'))
@@ -42,7 +44,9 @@ describe('useShowsPage', () => {
 
   it('reports an error and can retry', async () => {
     vi.mocked(fetchShowsPage).mockRejectedValueOnce(new Error('Network down'))
-    const { result } = renderHook(() => useShowsPage(request('murder')))
+    const { result } = renderHook(() =>
+      useShowsPage(request('murder'), 'typed'),
+    )
 
     await waitFor(() => expect(result.current.status).toBe('error'))
     expect(result.current.error).toBe('Network down')
@@ -55,7 +59,7 @@ describe('useShowsPage', () => {
 
   it('aborts the previous request when the page changes', () => {
     vi.mocked(fetchShowsPage).mockImplementation(pending)
-    const { rerender } = renderHook(({ page }) => useShowsPage(page), {
+    const { rerender } = renderHook(({ page }) => useShowsPage(page, 'typed'), {
       initialProps: { page: request('murder', 1) },
     })
     const firstSignal = vi.mocked(fetchShowsPage).mock.calls[0][1]
@@ -67,9 +71,12 @@ describe('useShowsPage', () => {
 
   it('keeps the previous page while the next one loads', async () => {
     vi.mocked(fetchShowsPage).mockResolvedValueOnce(PAGE)
-    const { result, rerender } = renderHook(({ req }) => useShowsPage(req), {
-      initialProps: { req: request('murder') },
-    })
+    const { result, rerender } = renderHook(
+      ({ req }) => useShowsPage(req, 'typed'),
+      {
+        initialProps: { req: request('murder') },
+      },
+    )
     await waitFor(() => expect(result.current.status).toBe('success'))
 
     vi.mocked(fetchShowsPage).mockImplementation(pending)

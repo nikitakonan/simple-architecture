@@ -24,7 +24,7 @@ const show: Show = {
   summary: null,
 }
 
-const props = { show }
+const props = { show, position: 5 }
 
 describe('ShowCard usePresenter', () => {
   beforeEach(() => {

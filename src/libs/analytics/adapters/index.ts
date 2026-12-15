@@ -4,6 +4,8 @@ import type { Page } from '~/stores/types'
 import type { AppEvents } from './events'
 import { getContext } from './getContext'
 
+export type { SearchSource } from './events'
+
 import { createAnalytics, createPageTracker, createStoredId } from '../index'
 
 // The adapter: the one place where this app meets the lib. Tasks and
@@ -40,7 +42,7 @@ const analytics = createAnalytics({
 /** Records something the user did. It returns at once and never throws. */
 export function track<Name extends keyof AppEvents>(
   name: Name,
-  props: AppEvents[Name],
+  ...[props]: AppEvents[Name] extends undefined ? [] : [AppEvents[Name]]
 ): void {
   analytics.track(name, props)
 }

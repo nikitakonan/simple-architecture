@@ -14,7 +14,7 @@ describe('HomePage', () => {
     await userEvent.type(screen.getByRole('searchbox'), 'a')
     expect(presenter.changeQuery).toHaveBeenCalledWith('a')
     await userEvent.click(screen.getByRole('button', { name: 'office' }))
-    expect(presenter.changeQuery).toHaveBeenCalledWith('office')
+    expect(presenter.pickSuggestion).toHaveBeenCalledWith('office')
   })
 
   it('shows placeholders while loading', () => {

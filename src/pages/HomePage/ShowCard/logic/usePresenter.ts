@@ -9,13 +9,16 @@ import { formatShow } from './tasks/formatShow'
 
 import { useFavoriteStatus } from './useFavoriteStatus'
 
+import { track } from '~/libs/analytics/adapters'
 import { useFlag } from '~/libs/featureFlags/adapters'
 
 export type ShowCardProps = {
   show: Show
+  /** The show's place among all the results, from 1. */
+  position: number
 }
 
-export function usePresenter({ show }: ShowCardProps) {
+export function usePresenter({ show, position }: ShowCardProps) {
   // formatShow parses the HTML summary, so don't redo it on every render.
   const card = useMemo(() => formatShow(show), [show])
   const { isFavorite, isSaving } = useFavoriteStatus(show.id)
@@ -26,6 +29,8 @@ export function usePresenter({ show }: ShowCardProps) {
     card,
     design: isNewDesign ? 'new' : 'classic',
     openLink: isNewDesign ? { href: card.url, label: card.openLabel } : null,
+    // The link opens by itself; this only records it.
+    trackOpen: () => track('show_opened', { showId: show.id, position }),
     // Favorites belong to a user, so a guest gets no star.
     canFavorite: useSignedInEmail() !== null,
     favoriteLabel: getFavoriteLabel(card),

@@ -36,7 +36,7 @@ export function HomePage() {
         {view === 'idle' && (
           <IdleState
             suggestions={presenter.suggestions}
-            onPick={presenter.changeQuery}
+            onPick={presenter.pickSuggestion}
           />
         )}
         {view === 'loading' && <LoadingState />}
@@ -65,8 +65,12 @@ export function HomePage() {
               aria-busy={presenter.isRefreshing}
             >
               <ul className={styles.list}>
-                {presenter.visibleShows.map((show) => (
-                  <ShowCard key={show.id} show={show} />
+                {presenter.visibleShows.map((show, index) => (
+                  <ShowCard
+                    key={show.id}
+                    show={show}
+                    position={presenter.firstPosition + index}
+                  />
                 ))}
               </ul>
               <Pagination

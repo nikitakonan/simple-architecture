@@ -6,6 +6,7 @@ import { favoritesStore } from '~/stores/favoritesStore'
 import { sessionStore } from '~/stores/sessionStore'
 import { toggleFavorite } from '~/tasks/toggleFavorite'
 
+import { track } from '~/libs/analytics/adapters'
 import { useFlag } from '~/libs/featureFlags/adapters'
 import { ShowCard } from '.'
 
@@ -27,7 +28,7 @@ const show: Show = {
 function renderCard(isFavorite = false, email: string | null = 'a@b.co') {
   favoritesStore.setState({ items: isFavorite ? [show] : [] })
   sessionStore.setState({ status: 'ready', user: email ? { email } : null })
-  render(<ShowCard show={show} />)
+  render(<ShowCard show={show} position={5} />)
 }
 
 describe('ShowCard', () => {
@@ -62,7 +63,7 @@ describe('ShowCard', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
-  it('links to the show in the new design', () => {
+  it('links to the show in the new design and tracks opening it', async () => {
     vi.mocked(useFlag).mockReturnValue(true)
     renderCard()
 
@@ -72,6 +73,12 @@ describe('ShowCard', () => {
     expect(link).toHaveAttribute('href', 'https://www.tvmaze.com/shows/7')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveTextContent('Open show')
+
+    await userEvent.click(link)
+    expect(track).toHaveBeenCalledExactlyOnceWith('show_opened', {
+      showId: 7,
+      position: 5,
+    })
   })
 
   it('has no star for a guest', () => {
