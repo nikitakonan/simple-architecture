@@ -54,7 +54,7 @@ describe('ShowCard', () => {
     })
     expect(star).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(star)
-    expect(toggleFavorite).toHaveBeenCalledWith(show, expect.anything())
+    expect(toggleFavorite).toHaveBeenCalledWith(show, expect.anything(), 'card')
   })
 
   it('has no link to the show in the classic design', () => {

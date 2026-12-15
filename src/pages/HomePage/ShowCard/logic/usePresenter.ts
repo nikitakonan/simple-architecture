@@ -36,6 +36,6 @@ export function usePresenter({ show, position }: ShowCardProps) {
     favoriteLabel: getFavoriteLabel(card),
     isFavorite,
     isSavingFavorite: isSaving,
-    toggleFavorite: () => void toggleFavorite(show, favoritesApi),
+    toggleFavorite: () => void toggleFavorite(show, favoritesApi, 'card'),
   }
 }

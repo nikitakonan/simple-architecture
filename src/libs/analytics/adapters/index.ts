@@ -4,7 +4,7 @@ import type { Page } from '~/stores/types'
 import type { AppEvents } from './events'
 import { getContext } from './getContext'
 
-export type { SearchSource } from './events'
+export type { FavoriteSource, SearchSource } from './events'
 
 import { createAnalytics, createPageTracker, createStoredId } from '../index'
 

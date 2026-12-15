@@ -60,7 +60,7 @@ describe('ShowCard usePresenter', () => {
 
     result.current.toggleFavorite()
 
-    expect(toggleFavorite).toHaveBeenCalledWith(show, expect.anything())
+    expect(toggleFavorite).toHaveBeenCalledWith(show, expect.anything(), 'card')
   })
 
   it('shows the classic card while the newShowCard flag is off', () => {

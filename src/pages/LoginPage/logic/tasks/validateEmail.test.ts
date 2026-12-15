@@ -6,13 +6,19 @@ describe('validateEmail', () => {
   })
 
   it('asks for an email when the field is empty', () => {
-    expect(validateEmail('  ')).toBe('Enter your email.')
+    expect(validateEmail('  ')).toEqual({
+      reason: 'empty',
+      message: 'Enter your email.',
+    })
   })
 
   it.each(['ann', 'ann@example', 'a nn@example.com', '@example.com'])(
     'rejects %j',
     (email) => {
-      expect(validateEmail(email)).toBe('Enter a valid email address.')
+      expect(validateEmail(email)).toEqual({
+        reason: 'invalid_email',
+        message: 'Enter a valid email address.',
+      })
     },
   )
 })

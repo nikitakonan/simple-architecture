@@ -6,6 +6,8 @@ import { logIn } from './tasks/logIn'
 
 import { usePresenter } from './usePresenter'
 
+import { track } from '~/libs/analytics/adapters'
+
 vi.mock('./tasks/logIn')
 
 const event = { preventDefault: vi.fn() } as unknown as FormEvent
@@ -25,6 +27,9 @@ describe('LoginPage usePresenter', () => {
 
     expect(result.current.error).toBe('Enter a valid email address.')
     expect(logIn).not.toHaveBeenCalled()
+    expect(track).toHaveBeenCalledExactlyOnceWith('login_failed', {
+      reason: 'invalid_email',
+    })
   })
 
   it('signs in with the email', async () => {
@@ -57,5 +62,6 @@ describe('LoginPage usePresenter', () => {
     act(() => result.current.goBack())
 
     expect(navigationStore.getState().page).toBe('home')
+    expect(track).toHaveBeenCalledExactlyOnceWith('login_abandoned')
   })
 })

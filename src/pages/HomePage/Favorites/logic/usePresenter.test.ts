@@ -1,10 +1,13 @@
 import { act, renderHook } from '@testing-library/react'
+import type { KeyboardEvent } from 'react'
 
 import type { Show } from '~/api/types'
 import { favoritesStore } from '~/stores/favoritesStore'
 import { toggleFavorite } from '~/tasks/toggleFavorite'
 
 import { usePresenter } from './usePresenter'
+
+import { track } from '~/libs/analytics/adapters'
 
 vi.mock('~/tasks/toggleFavorite')
 
@@ -47,6 +50,31 @@ describe('Favorites usePresenter', () => {
     expect(toggleFavorite).toHaveBeenCalledExactlyOnceWith(
       items[0],
       expect.anything(),
+      'panel',
     )
+  })
+
+  it('tracks opening the panel and every way to close it', () => {
+    const { result } = renderHook(() => usePresenter())
+    const escapeKey = { key: 'Escape' } as KeyboardEvent<HTMLElement>
+
+    act(() => result.current.toggleOpen())
+    act(() => result.current.toggleOpen())
+    act(() => result.current.closeOnEscape(escapeKey)) // already closed
+    act(() => result.current.toggleOpen())
+    act(() => result.current.closeOnEscape(escapeKey))
+    act(() => result.current.toggleOpen())
+    act(() => {
+      document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    })
+
+    expect(vi.mocked(track).mock.calls).toEqual([
+      ['favorites_opened', { count: 1 }],
+      ['favorites_closed', { method: 'button' }],
+      ['favorites_opened', { count: 1 }],
+      ['favorites_closed', { method: 'escape' }],
+      ['favorites_opened', { count: 1 }],
+      ['favorites_closed', { method: 'outside_click' }],
+    ])
   })
 })

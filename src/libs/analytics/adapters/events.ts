@@ -3,6 +3,8 @@ import type { Page } from '~/stores/types'
 /** `restored`: from the URL, after a reload, a shared link or signing in. */
 export type SearchSource = 'typed' | 'suggestion' | 'restored'
 
+export type FavoriteSource = 'card' | 'panel'
+
 /**
  * Every event of the app with its details: `track` accepts nothing else. A
  * name says what happened, in the past tense; `undefined` means it has no details. Never add an email.
@@ -35,4 +37,18 @@ export type AppEvents = {
   }
   /** `position` is the show's place in the whole list, from 1. */
   show_opened: { showId: number; position: number }
+
+  /** Saved on the server; `source` is where the star was clicked. */
+  favorite_added: { showId: number; source: FavoriteSource }
+  favorite_removed: { showId: number; source: FavoriteSource }
+  favorite_failed: { showId: number; action: 'add' | 'remove' }
+  favorites_opened: { count: number }
+  favorites_closed: { method: 'button' | 'escape' | 'outside_click' }
+
+  login_opened: undefined
+  /** "Back to search" on the login page. */
+  login_abandoned: undefined
+  login_succeeded: undefined
+  login_failed: { reason: 'empty' | 'invalid_email' | 'request_failed' }
+  logged_out: undefined
 }

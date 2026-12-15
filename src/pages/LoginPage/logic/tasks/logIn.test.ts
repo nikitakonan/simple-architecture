@@ -3,6 +3,7 @@ import { sessionStore } from '~/stores/sessionStore'
 
 import { LOG_IN_ERROR, logIn } from './logIn'
 
+import { track } from '~/libs/analytics/adapters'
 import { getToast } from '~/libs/toast/adapters'
 
 const ann = { email: 'ann@example.com' }
@@ -19,6 +20,7 @@ describe('logIn', () => {
     expect(sessionStore.getState()).toEqual({ status: 'ready', user: ann })
     expect(navigationStore.getState().page).toBe('home')
     expect(getToast()?.text).toBe('Signed in as ann@example.com')
+    expect(track).toHaveBeenCalledExactlyOnceWith('login_succeeded')
   })
 
   it('returns an error and stays on the page when it fails', async () => {
@@ -28,5 +30,8 @@ describe('logIn', () => {
 
     expect(sessionStore.getState().user).toBeNull()
     expect(navigationStore.getState().page).toBe('login')
+    expect(track).toHaveBeenCalledExactlyOnceWith('login_failed', {
+      reason: 'request_failed',
+    })
   })
 })

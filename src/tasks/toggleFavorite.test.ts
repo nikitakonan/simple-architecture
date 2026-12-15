@@ -8,6 +8,7 @@ import {
   toggleFavorite,
 } from './toggleFavorite'
 
+import { track } from '~/libs/analytics/adapters'
 import { getToast } from '~/libs/toast/adapters'
 
 const lost = { id: 1, name: 'Lost' } as Show
@@ -26,7 +27,7 @@ describe('toggleFavorite', () => {
     const api = setup()
     api.addFavorite.mockResolvedValue({ items: [fargo, lost] })
 
-    const saving = toggleFavorite(fargo, api)
+    const saving = toggleFavorite(fargo, api, 'card')
     expect(favoritesStore.getState().savingIds).toEqual([2])
     await saving
 
@@ -34,46 +35,62 @@ describe('toggleFavorite', () => {
     expect(favoritesStore.getState()).toMatchObject({ items: [fargo, lost] })
     expect(favoritesStore.getState().savingIds).toEqual([])
     expect(toastText()).toBe('Added “Fargo” to favorites')
+    expect(track).toHaveBeenCalledExactlyOnceWith('favorite_added', {
+      showId: 2,
+      source: 'card',
+    })
   })
 
   it('removes a show that is already a favorite', async () => {
     const api = setup()
     api.removeFavorite.mockResolvedValue({ items: [] })
 
-    await toggleFavorite(lost, api)
+    await toggleFavorite(lost, api, 'card')
 
     expect(api.removeFavorite).toHaveBeenCalledWith(1)
     expect(favoritesStore.getState().items).toEqual([])
     expect(toastText()).toBe('Removed “Lost” from favorites')
+    expect(track).toHaveBeenCalledExactlyOnceWith('favorite_removed', {
+      showId: 1,
+      source: 'card',
+    })
   })
 
   it('keeps the list and shows a toast when saving fails', async () => {
     const api = setup()
     api.addFavorite.mockRejectedValue(new Error('down'))
 
-    await toggleFavorite(fargo, api)
+    await toggleFavorite(fargo, api, 'card')
 
     expect(favoritesStore.getState().items).toEqual([lost])
     expect(favoritesStore.getState().savingIds).toEqual([])
     expect(toastText()).toBe(SAVE_FAVORITE_ERROR)
+    expect(track).toHaveBeenCalledExactlyOnceWith('favorite_failed', {
+      showId: 2,
+      action: 'add',
+    })
   })
 
   it('asks a guest to sign in instead of saving', async () => {
     const api = setup()
     sessionStore.setState({ user: null })
 
-    await toggleFavorite(fargo, api)
+    await toggleFavorite(fargo, api, 'card')
 
     expect(api.addFavorite).not.toHaveBeenCalled()
     expect(favoritesStore.getState().savingIds).toEqual([])
     expect(toastText()).toBe(SIGN_IN_TO_SAVE)
+    expect(track).not.toHaveBeenCalled()
   })
 
   it('ignores a second click while the show is saving', async () => {
     const api = setup()
     api.addFavorite.mockResolvedValue({ items: [fargo] })
 
-    await Promise.all([toggleFavorite(fargo, api), toggleFavorite(fargo, api)])
+    await Promise.all([
+      toggleFavorite(fargo, api, 'card'),
+      toggleFavorite(fargo, api, 'card'),
+    ])
 
     expect(api.addFavorite).toHaveBeenCalledOnce()
   })
@@ -85,8 +102,8 @@ describe('toggleFavorite', () => {
       .mockReturnValueOnce(new Promise((resolve) => (answerFargo = resolve)))
       .mockResolvedValueOnce({ items: [fargo, lost] })
 
-    const first = toggleFavorite(fargo, api)
-    await toggleFavorite(lost, api)
+    const first = toggleFavorite(fargo, api, 'card')
+    await toggleFavorite(lost, api, 'card')
     answerFargo({ items: [fargo] })
     await first
 

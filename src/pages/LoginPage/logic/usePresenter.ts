@@ -1,9 +1,11 @@
 import { type FormEvent, useState } from 'react'
 
 import * as authApi from '~/api/auth'
-import { closeLogin } from './tasks/closeLogin'
+import { leaveLogin } from './tasks/leaveLogin'
 import { logIn } from './tasks/logIn'
 import { validateEmail } from './tasks/validateEmail'
+
+import { track } from '~/libs/analytics/adapters'
 
 export function usePresenter() {
   const [email, setEmail] = useState('')
@@ -14,8 +16,11 @@ export function usePresenter() {
     event.preventDefault()
     if (isSubmitting) return
     const invalid = validateEmail(email)
-    setError(invalid)
-    if (invalid) return
+    setError(invalid?.message ?? null)
+    if (invalid) {
+      track('login_failed', { reason: invalid.reason })
+      return
+    }
 
     setIsSubmitting(true)
     // On success the task switches to the home page, which unmounts this one.
@@ -36,6 +41,6 @@ export function usePresenter() {
     error,
     isSubmitting,
     submit,
-    goBack: closeLogin,
+    goBack: leaveLogin,
   }
 }

@@ -27,7 +27,7 @@ describe('HomePage favorites', () => {
     })
     expect(star).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(star)
-    expect(toggleFavorite).toHaveBeenCalledWith(show, expect.anything())
+    expect(toggleFavorite).toHaveBeenCalledWith(show, expect.anything(), 'card')
   })
 
   it('hides the favorites button from a guest', () => {

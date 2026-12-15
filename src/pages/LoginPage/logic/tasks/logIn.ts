@@ -3,6 +3,7 @@ import { sessionStore } from '~/stores/sessionStore'
 
 import { closeLogin } from './closeLogin'
 
+import { track } from '~/libs/analytics/adapters'
 import { showToast } from '~/libs/toast/adapters'
 
 export const LOG_IN_ERROR =
@@ -25,12 +26,16 @@ export async function logIn(
   try {
     user = (await api.logIn(email.trim())).user
   } catch {
+    user = null
+  }
+  if (!user) {
+    track('login_failed', { reason: 'request_failed' })
     return LOG_IN_ERROR
   }
-  if (!user) return LOG_IN_ERROR
 
   sessionStore.setState({ status: 'ready', user })
   closeLogin()
   showToast(`Signed in as ${user.email}`)
+  track('login_succeeded')
   return null
 }

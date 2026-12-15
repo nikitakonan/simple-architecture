@@ -2,6 +2,7 @@ import { sessionStore } from '~/stores/sessionStore'
 
 import { LOG_OUT_DONE, LOG_OUT_ERROR, logOut } from './logOut'
 
+import { track } from '~/libs/analytics/adapters'
 import { getToast } from '~/libs/toast/adapters'
 
 const ann = { email: 'ann@example.com' }
@@ -16,6 +17,7 @@ describe('logOut', () => {
 
     expect(sessionStore.getState().user).toBeNull()
     expect(getToast()?.text).toBe(LOG_OUT_DONE)
+    expect(track).toHaveBeenCalledExactlyOnceWith('logged_out')
   })
 
   it('keeps the user signed in when the server fails', async () => {
@@ -25,5 +27,6 @@ describe('logOut', () => {
 
     expect(sessionStore.getState().user).toEqual(ann)
     expect(getToast()?.text).toBe(LOG_OUT_ERROR)
+    expect(track).not.toHaveBeenCalled()
   })
 })

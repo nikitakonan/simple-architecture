@@ -14,17 +14,34 @@ import { formatFavoriteRow } from './tasks/formatFavoriteRow'
 
 import { useFavorites } from './useFavorites'
 
+import { track } from '~/libs/analytics/adapters'
+
+type CloseMethod = 'button' | 'escape' | 'outside_click'
+
 export function usePresenter() {
   const { items, savingIds } = useFavorites()
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const panelId = useId()
 
-  // A click anywhere outside the button and the panel closes the panel.
+  const open = () => {
+    setIsOpen(true)
+    track('favorites_opened', { count: items.length })
+  }
+  const close = (method: CloseMethod) => {
+    if (!isOpen) return
+    setIsOpen(false)
+    track('favorites_closed', { method })
+  }
+
+  // A click anywhere outside the button and the panel closes the panel. Only
+  // an open panel listens, so the closure always sees `isOpen` as true.
   useEffect(() => {
     if (!isOpen) return
     const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false)
+      if (rootRef.current?.contains(event.target as Node)) return
+      setIsOpen(false)
+      track('favorites_closed', { method: 'outside_click' })
     }
     document.addEventListener('pointerdown', closeOnOutsideClick)
     return () =>
@@ -41,12 +58,12 @@ export function usePresenter() {
     // The panel reports an id; the task toggles the whole show.
     toggleById: (id: number) => {
       const show = items.find((item) => item.id === id)
-      if (show) void toggleFavorite(show, favoritesApi)
+      if (show) void toggleFavorite(show, favoritesApi, 'panel')
     },
-    toggleOpen: () => setIsOpen((open) => !open),
-    close: () => setIsOpen(false),
+    toggleOpen: () => (isOpen ? close('button') : open()),
+    close: () => close('button'),
     closeOnEscape: (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false)
+      if (event.key === 'Escape') close('escape')
     },
   }
 }

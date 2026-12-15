@@ -49,6 +49,10 @@ describe('Favorites', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Favorite Lost' }))
 
-    expect(toggleFavorite).toHaveBeenCalledWith(items[1], expect.anything())
+    expect(toggleFavorite).toHaveBeenCalledWith(
+      items[1],
+      expect.anything(),
+      'panel',
+    )
   })
 })

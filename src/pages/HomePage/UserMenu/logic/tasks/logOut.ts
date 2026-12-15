@@ -1,6 +1,7 @@
 import type { AuthSession } from '~/api/types'
 import { sessionStore } from '~/stores/sessionStore'
 
+import { track } from '~/libs/analytics/adapters'
 import { showToast } from '~/libs/toast/adapters'
 
 export const LOG_OUT_DONE = 'Logged out.'
@@ -24,4 +25,5 @@ export async function logOut(api: LogOutApi): Promise<void> {
   }
   sessionStore.setState({ status: 'ready', user: null })
   showToast(LOG_OUT_DONE)
+  track('logged_out')
 }
