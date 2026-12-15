@@ -38,6 +38,15 @@ jobs:
           # The API Worker in server/ (deployed by deploy-api.yml).
           VITE_API_URL: https://tv-shows-explorer-api.nikitakonan1991.workers.dev
 
+      # Kept with the run instead of on the site, to read stacks of reported
+      # errors (`appVersion` is the short commit hash).
+      - run: mkdir sourcemaps && find dist -name '*.map' -exec mv {} sourcemaps/ \;
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sourcemaps-${{ github.sha }}
+          path: sourcemaps
+          retention-days: 90
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

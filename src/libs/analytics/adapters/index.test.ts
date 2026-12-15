@@ -21,7 +21,12 @@ it('sends the page events with the context when the tab closes', () => {
   expect(events).toMatchObject([
     {
       name: 'page_viewed',
-      context: { page: 'home', isSignedIn: null, newShowCard: false },
+      context: {
+        page: 'home',
+        isSignedIn: null,
+        newShowCard: false,
+        appVersion: 'dev',
+      },
       props: { page: 'home', referrer: null },
     },
     { name: 'page_left', props: { page: 'home' } },
@@ -36,4 +41,20 @@ it('sends the page events with the context when the tab closes', () => {
   expect(new Set(events.map(({ visitorId }) => visitorId)).size).toBe(1)
   expect(new Set(events.map(({ visitId }) => visitId)).size).toBe(1)
   expect(JSON.stringify(events)).not.toContain('ann@mail.com')
+})
+
+it('reports an error nobody caught', () => {
+  startAnalytics()
+  const error = new Error('boom')
+  error.stack = 'Error: boom\n    at Card (Card.tsx:1:1)'
+
+  window.dispatchEvent(new ErrorEvent('error', { error }))
+  window.dispatchEvent(new Event('pagehide'))
+
+  expect(vi.mocked(sendEvents).mock.lastCall?.[0]).toMatchObject([
+    {
+      name: 'exception_thrown',
+      props: { kind: 'error', message: 'Error: boom', stack: error.stack },
+    },
+  ])
 })

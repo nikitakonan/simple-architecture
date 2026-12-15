@@ -51,4 +51,11 @@ export type AppEvents = {
   login_succeeded: undefined
   login_failed: { reason: 'empty' | 'invalid_email' | 'request_failed' }
   logged_out: undefined
+
+  /** An error nobody caught. Production stacks need the build's source maps. */
+  exception_thrown: {
+    kind: 'error' | 'unhandled_rejection'
+    message: string
+    stack: string
+  }
 }

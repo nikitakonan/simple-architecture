@@ -6,7 +6,12 @@ import { getContext } from './getContext'
 
 export type { FavoriteSource, SearchSource } from './events'
 
-import { createAnalytics, createPageTracker, createStoredId } from '../index'
+import {
+  createAnalytics,
+  createErrorReporter,
+  createPageTracker,
+  createStoredId,
+} from '../index'
 
 // The adapter: the one place where this app meets the lib. Tasks and
 // presenters call `track`; everything else here is wiring.
@@ -39,6 +44,10 @@ const analytics = createAnalytics({
   onError: (error) => console.warn('Analytics failed.', error),
 })
 
+const errors = createErrorReporter({
+  onReport: (report) => track('exception_thrown', report),
+})
+
 /** Records something the user did. It returns at once and never throws. */
 export function track<Name extends keyof AppEvents>(
   name: Name,
@@ -52,7 +61,11 @@ export function trackPage(page: Page): void {
   pages.view(page)
 }
 
-/** Sends the last events when the tab is hidden; `main.tsx` calls it once. */
+/**
+ * Sends the last events when the tab is hidden, and reports errors nobody
+ * caught. `main.tsx` calls it once, before rendering, so errors on start count.
+ */
 export function startAnalytics(): void {
   analytics.start()
+  errors.start()
 }

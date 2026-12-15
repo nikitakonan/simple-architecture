@@ -11,5 +11,7 @@ export function getContext() {
     // `null` until the server has answered who is signed in.
     isSignedIn: status === 'checking' ? null : user !== null,
     newShowCard: isFlagEnabled('newShowCard'),
+    // Which build it happened in, to find the source maps for a stack.
+    appVersion: __APP_VERSION__,
   }
 }
