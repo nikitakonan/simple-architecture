@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 
 import { fetchAnalyticsUsers, fetchHistory } from '~/api/analytics'
 import { useRequest } from '~/hooks/useRequest'
@@ -6,31 +6,24 @@ import { closeAnalytics } from './tasks/closeAnalytics'
 import { formatEvent } from './tasks/formatEvent'
 import { ANONYMOUS_LABEL, listSubjects } from './tasks/listSubjects'
 
-/** Who is picked: a user's email, or `null` for the guests. */
-type Selection = { email: string | null }
-
 export function usePresenter() {
-  const [selected, setSelected] = useState<Selection | null>(null)
-  const users = useRequest(fetchAnalyticsUsers)
-  const loadHistory = useMemo(
-    () =>
-      selected
-        ? (signal: AbortSignal) => fetchHistory(selected.email, signal)
-        : null,
-    [selected],
+  // A user's email, `null` for the guests, `undefined` before anyone is picked.
+  const [selected, setSelected] = useState<string | null>()
+  const users = useRequest(['analyticsUsers'], fetchAnalyticsUsers)
+  const history = useRequest(
+    selected === undefined ? null : ['analyticsHistory', selected],
+    (signal) => fetchHistory(selected ?? null, signal),
   )
-  const history = useRequest(loadHistory)
-  const subjects = listSubjects(users.data, selected?.email)
+  const subjects = listSubjects(users.data, selected)
 
   return {
     usersStatus: users.status,
     anonymous: subjects.anonymous,
     users: subjects.users,
-    // Picking the same one again keeps its history instead of reloading it.
-    select: (email: string | null) =>
-      setSelected((prev) => (prev?.email === email ? prev : { email })),
+    // Picking the same one again is the same key: its history isn't reloaded.
+    select: (email: string | null) => setSelected(email),
     reloadUsers: users.reload,
-    historyTitle: selected ? (selected.email ?? ANONYMOUS_LABEL) : null,
+    historyTitle: selected === undefined ? null : (selected ?? ANONYMOUS_LABEL),
     historyStatus: history.status,
     events: history.data?.events.map(formatEvent) ?? [],
     reloadHistory: history.reload,
