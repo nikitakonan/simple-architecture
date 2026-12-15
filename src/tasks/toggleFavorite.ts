@@ -44,6 +44,7 @@ export async function toggleFavorite(
     showToast(describeFavoriteChange({ name: show.name, favorite }))
     track(favorite ? 'favorite_added' : 'favorite_removed', {
       showId: show.id,
+      showName: show.name,
       source,
     })
   } catch {

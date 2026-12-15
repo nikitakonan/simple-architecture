@@ -10,7 +10,12 @@ import { AnalyticsPage } from '.'
 vi.mock('~/api/analytics')
 
 const ANN = 'ann@example.com'
-const event = (id: string, name: string, userEmail: string | null) =>
+const event = (
+  id: string,
+  name: string,
+  userEmail: string | null,
+  props: RecordedEvent['props'] = {},
+) =>
   ({
     id,
     name,
@@ -18,7 +23,7 @@ const event = (id: string, name: string, userEmail: string | null) =>
     visitorId: 'v',
     visitId: 'v1',
     context: { page: 'home' },
-    props: {},
+    props,
     receivedAt: 1_000,
     userEmail,
   }) satisfies RecordedEvent
@@ -32,7 +37,10 @@ describe('AnalyticsPage', () => {
     vi.mocked(fetchHistory).mockImplementation(async (email) => ({
       events: email
         ? [event('a', 'login_succeeded', email)]
-        : [event('b', 'search_cleared', null), event('c', 'page_viewed', null)],
+        : [
+            event('b', 'search_cleared', null),
+            event('c', 'page_viewed', null, { page: 'home' }),
+          ],
     }))
   })
 
@@ -56,9 +64,7 @@ describe('AnalyticsPage', () => {
     )
 
     const history = screen.getByRole('region', { name: `History of ${ANN}` })
-    expect(
-      await within(history).findByText('Login succeeded'),
-    ).toBeInTheDocument()
+    expect(await within(history).findByText('Signed in')).toBeInTheDocument()
     expect(fetchHistory).toHaveBeenCalledWith(ANN, expect.any(AbortSignal))
   })
 
@@ -69,8 +75,8 @@ describe('AnalyticsPage', () => {
       await screen.findByRole('button', { name: /Anonymous users/ }),
     )
 
-    expect(await screen.findByText('Search cleared')).toBeInTheDocument()
-    expect(screen.getByText('Page viewed')).toBeInTheDocument()
+    expect(await screen.findByText('Cleared the search')).toBeInTheDocument()
+    expect(screen.getByText('Opened the search page')).toBeInTheDocument()
   })
 
   it('goes back to the search', async () => {

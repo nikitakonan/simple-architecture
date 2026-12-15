@@ -9,6 +9,7 @@ export type {
   AuthSession,
   Channel,
   EventsBatch,
+  EventValue,
   Favorites,
   FeatureFlags,
   GenreOption,

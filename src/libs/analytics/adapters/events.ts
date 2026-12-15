@@ -36,11 +36,15 @@ export type AppEvents = {
     control: 'previous' | 'next' | 'number'
   }
   /** `position` is the show's place in the whole list, from 1. */
-  show_opened: { showId: number; position: number }
+  show_opened: { showId: number; showName: string; position: number }
 
   /** Saved on the server; `source` is where the star was clicked. */
-  favorite_added: { showId: number; source: FavoriteSource }
-  favorite_removed: { showId: number; source: FavoriteSource }
+  favorite_added: { showId: number; showName: string; source: FavoriteSource }
+  favorite_removed: {
+    showId: number
+    showName: string
+    source: FavoriteSource
+  }
   favorite_failed: { showId: number; action: 'add' | 'remove' }
   favorites_opened: { count: number }
   favorites_closed: { method: 'button' | 'escape' | 'outside_click' }

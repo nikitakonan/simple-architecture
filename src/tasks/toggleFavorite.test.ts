@@ -37,6 +37,7 @@ describe('toggleFavorite', () => {
     expect(toastText()).toBe('Added “Fargo” to favorites')
     expect(track).toHaveBeenCalledExactlyOnceWith('favorite_added', {
       showId: 2,
+      showName: 'Fargo',
       source: 'card',
     })
   })
@@ -52,6 +53,7 @@ describe('toggleFavorite', () => {
     expect(toastText()).toBe('Removed “Lost” from favorites')
     expect(track).toHaveBeenCalledExactlyOnceWith('favorite_removed', {
       showId: 1,
+      showName: 'Lost',
       source: 'card',
     })
   })

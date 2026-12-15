@@ -1,0 +1,43 @@
+.visit {
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.when {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.summary {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.timeline {
+  position: relative;
+  margin: 0;
+  padding: 8px 0 0;
+  list-style: none;
+}
+
+/* The line the events' dots sit on. */
+.timeline::before {
+  position: absolute;
+  top: 16px;
+  bottom: 12px;
+  left: 5px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--color-border-strong);
+  content: "";
+}

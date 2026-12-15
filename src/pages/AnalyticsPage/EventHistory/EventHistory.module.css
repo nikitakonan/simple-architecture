@@ -51,12 +51,11 @@
   cursor: pointer;
 }
 
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.visits {
+  display: grid;
+  gap: 24px;
 }
 
-.list[aria-busy="true"] {
+.visits[aria-busy="true"] {
   opacity: 0.6;
 }

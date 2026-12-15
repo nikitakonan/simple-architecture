@@ -1,10 +1,7 @@
 import type { ActivitySummary } from '~/api/types'
 
+import { formatCount } from '../utils/formatCount'
 import { formatTime } from '../utils/formatTime'
-
-function count(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? '' : 's'}`
-}
 
 /** `3 events · 2 visits · last 14 Dec, 18:02`, for the list of users. */
 export function describeActivity(summary: ActivitySummary): string {
@@ -12,8 +9,8 @@ export function describeActivity(summary: ActivitySummary): string {
     return 'No events yet'
   }
   return [
-    count(summary.eventCount, 'event'),
-    count(summary.visitCount, 'visit'),
+    formatCount(summary.eventCount, 'event'),
+    formatCount(summary.visitCount, 'visit'),
     `last ${formatTime(summary.lastSeenAt)}`,
   ].join(' · ')
 }

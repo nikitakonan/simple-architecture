@@ -43,7 +43,7 @@ export function AnalyticsPage() {
         <EventHistory
           title={page.historyTitle}
           status={page.historyStatus}
-          events={page.events}
+          visits={page.visits}
           onRetry={page.reloadHistory}
         />
       </main>

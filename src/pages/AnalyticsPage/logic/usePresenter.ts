@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { fetchAnalyticsUsers, fetchHistory } from '~/api/analytics'
 import { useRequest } from '~/hooks/useRequest'
 import { closeAnalytics } from './tasks/closeAnalytics'
-import { formatEvent } from './tasks/formatEvent'
+import { formatVisit } from './tasks/formatVisit'
+import { groupByVisit } from './tasks/groupByVisit'
 import { ANONYMOUS_LABEL, listSubjects } from './tasks/listSubjects'
 
 export function usePresenter() {
@@ -25,7 +26,7 @@ export function usePresenter() {
     reloadUsers: users.reload,
     historyTitle: selected === undefined ? null : (selected ?? ANONYMOUS_LABEL),
     historyStatus: history.status,
-    events: history.data?.events.map(formatEvent) ?? [],
+    visits: groupByVisit(history.data?.events ?? []).map(formatVisit),
     reloadHistory: history.reload,
     // New events keep coming: ask for both again.
     refresh: () => {

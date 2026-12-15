@@ -77,6 +77,7 @@ describe('ShowCard', () => {
     await userEvent.click(link)
     expect(track).toHaveBeenCalledExactlyOnceWith('show_opened', {
       showId: 7,
+      showName: 'Murder, She Wrote',
       position: 5,
     })
   })

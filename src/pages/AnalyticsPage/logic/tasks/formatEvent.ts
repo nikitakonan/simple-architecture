@@ -1,36 +1,26 @@
 import type { RecordedEvent } from '~/api/types'
 
-import { formatTime } from '../utils/formatTime'
+import { describeEvent, type EventDescription } from './describeEvent'
 
-export type EventItem = {
+import { formatClock } from '../utils/formatTime'
+
+export type EventItem = EventDescription & {
   id: string
-  /** `favorite_added` reads as `Favorite added`. */
-  title: string
+  /** The technical name, like `favorite_added`, for whoever reads the code. */
   name: string
+  /** `18:02:09`: the day is in the visit's header. */
   time: string
-  page: string | null
-  /** The event's details, like `showId: 42`. */
-  details: string[]
   /** An error or a failed action, to stand out in the list. */
   isProblem: boolean
 }
 
-// A stack is long and only useful with the source maps.
-const HIDDEN_PROPS = new Set(['stack'])
-
 /** One event of a history, ready to show. */
 export function formatEvent(event: RecordedEvent): EventItem {
-  const title = event.name.replaceAll('_', ' ')
-  const { page } = event.context
   return {
+    ...describeEvent(event.name, event.props),
     id: event.id,
-    title: title.charAt(0).toUpperCase() + title.slice(1),
     name: event.name,
-    time: formatTime(event.time, { seconds: true }),
-    page: typeof page === 'string' ? page : null,
-    details: Object.entries(event.props)
-      .filter(([key]) => !HIDDEN_PROPS.has(key))
-      .map(([key, value]) => `${key}: ${value === '' ? '—' : String(value)}`),
+    time: formatClock(event.time),
     isProblem:
       event.name === 'exception_thrown' || event.name.endsWith('_failed'),
   }

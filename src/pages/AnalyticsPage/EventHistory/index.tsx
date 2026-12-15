@@ -1,4 +1,4 @@
-import { EventRow, type HistoryEvent } from './EventRow'
+import { type HistoryVisit, VisitGroup } from './VisitGroup'
 
 import styles from './EventHistory.module.css'
 
@@ -6,15 +6,16 @@ type EventHistoryProps = {
   /** Whose history it is, or `null` before anyone is picked. */
   title: string | null
   status: 'idle' | 'loading' | 'success' | 'error'
-  events: HistoryEvent[]
+  /** The latest visit first; inside one, the oldest event first. */
+  visits: HistoryVisit[]
   onRetry: () => void
 }
 
-/** What one user, or the guests, did: the newest first. */
+/** What one user, or the guests, did, visit by visit. */
 export function EventHistory({
   title,
   status,
-  events,
+  visits,
   onRetry,
 }: EventHistoryProps) {
   if (title === null) {
@@ -28,7 +29,7 @@ export function EventHistory({
   return (
     <section className={styles.panel} aria-label={`History of ${title}`}>
       <h2 className={styles.title}>{title}</h2>
-      {status === 'loading' && events.length === 0 && (
+      {status === 'loading' && visits.length === 0 && (
         <p className={styles.note}>Loading the history…</p>
       )}
       {status === 'error' && (
@@ -39,15 +40,15 @@ export function EventHistory({
           </button>
         </div>
       )}
-      {status === 'success' && events.length === 0 && (
+      {status === 'success' && visits.length === 0 && (
         <p className={styles.note}>No events yet.</p>
       )}
 
-      <ol className={styles.list} aria-busy={status === 'loading'}>
-        {events.map((event) => (
-          <EventRow key={event.id} event={event} />
+      <div className={styles.visits} aria-busy={status === 'loading'}>
+        {visits.map((visit) => (
+          <VisitGroup key={visit.id} visit={visit} />
         ))}
-      </ol>
+      </div>
     </section>
   )
 }

@@ -30,7 +30,8 @@ export function usePresenter({ show, position }: ShowCardProps) {
     design: isNewDesign ? 'new' : 'classic',
     openLink: isNewDesign ? { href: card.url, label: card.openLabel } : null,
     // The link opens by itself; this only records it.
-    trackOpen: () => track('show_opened', { showId: show.id, position }),
+    trackOpen: () =>
+      track('show_opened', { showId: show.id, showName: show.name, position }),
     // Favorites belong to a user, so a guest gets no star.
     canFavorite: useSignedInEmail() !== null,
     favoriteLabel: getFavoriteLabel(card),
