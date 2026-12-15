@@ -44,7 +44,7 @@ src/
 │       │   └── utils/                # small helper functions (if needed)
 │       ├── ShowCard/                 # a child used only by HomePage: same layout
 │       └── components/               # children reused inside HomePage's subtree
-├── test/setup.ts     # jest-dom matchers, cleanup, store resets
+├── test/setup.ts     # jest-dom matchers, cleanup, store resets, analytics mock
 ├── index.css         # global resets and CSS variables only
 └── main.tsx
 ```
@@ -465,7 +465,7 @@ Tasks are **framework-agnostic**: plain TypeScript functions.
   `src/api/types.ts`), the stores, and other tasks from the same `tasks/`
   folder or from `src/tasks/` (`toggleFavorite` calls `describeFavoriteChange`
   itself). Tasks may also call a lib's adapter, like `showToast` from
-  `~/libs/toast/adapters`.
+  `~/libs/toast/adapters` or `track` from `~/libs/analytics/adapters`.
 - It never imports from the view, the presenter, local hooks, or CSS.
 
 ### Depending on abstractions
@@ -747,6 +747,8 @@ The libs today:
 - `libs/toast`: one short message at a time that hides itself. Tasks call
   `showToast(text)`, HomePage's presenter reads `useToast()` and renders
   `~/ui/Toast`; the lib holds the state and the timer, `ui/` the look.
+- `libs/analytics`: sends analytics events in batches with
+  `navigator.sendBeacon`, tracks pages and reports uncaught errors (below).
 
 Feature flags are created and switched by an admin on the API server
 (`GET /flags/set?<name>=true|false` in the browser); the app only consumes
@@ -754,6 +756,23 @@ them. The App presenter starts the polling (`useFeatureFlagsPolling()`),
 hooks and presenters read a flag with `useFlag('name')`, and a task outside
 React calls `isFlagEnabled('name')`. A flag the server doesn't have is off,
 unless the adapter gives it a `fallback` value.
+
+Analytics events are recorded with `track(name, props)` from
+`~/libs/analytics/adapters`:
+
+- **Every event is typed** in `libs/analytics/adapters/events.ts`: add a new
+  event there first, so a wrong name or detail fails the type check. A name
+  says what happened, in the past tense (`favorite_added`, not
+  `star_clicked`); `undefined` means the event has no details.
+- **Track the outcome where it is known**, like any other rule: in the task
+  (`toggleFavorite` tracks `favorite_added` after the server agrees), or in
+  the presenter or local hook for UI-only actions (the favorites panel).
+  Decisions about what counts are tasks (`trackGenreChange` skips a click
+  that changes nothing).
+- **Never track who the user is**: no email or other personal data. The
+  context (page, signed-in or not, flags, build) is added by the adapter.
+- `main.tsx` calls `startAnalytics()` once, before rendering; the App
+  presenter reports the page with `useTrackPage(page)`.
 
 ## 8. Dependency rules
 
@@ -832,6 +851,9 @@ pages  →  components  →  ui
   })
   ```
 
+- `src/test/setup.ts` mocks `~/libs/analytics/adapters` for every test, so
+  no test sends events. Check what was tracked with
+  `expect(track).toHaveBeenCalledWith('favorite_added', { ... })`.
 - A presenter test may mock its tasks (`vi.mock('./tasks/logout')`) to check
   only the wiring and the state, since the rules are covered by task tests.
 - A view test may mock its presenter to check each state (loading, error,
