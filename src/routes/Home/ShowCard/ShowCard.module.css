@@ -87,24 +87,6 @@
   line-clamp: 3;
 }
 
-.open {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--control-size);
-  margin-top: auto;
-  border-radius: var(--radius-md);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: 600;
-  text-decoration: none;
-  transition: filter 0.2s ease;
-}
-
-.open:hover {
-  filter: brightness(1.08);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .card[data-design="new"] {
     transition: none;

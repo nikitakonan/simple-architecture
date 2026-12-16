@@ -32,6 +32,10 @@ function renderCard(isFavorite = false, email: string | null = 'a@b.co') {
 }
 
 describe('ShowCard', () => {
+  beforeEach(() => {
+    vi.mocked(useFlag).mockReturnValue(false)
+  })
+
   it('renders the formatted show', () => {
     renderCard()
 
@@ -80,6 +84,25 @@ describe('ShowCard', () => {
       showName: 'Murder, She Wrote',
       position: 5,
     })
+  })
+
+  it('has a Buy ticket button only behind the buyTicket flag', () => {
+    renderCard()
+    expect(
+      screen.queryByRole('button', { name: /Buy a ticket/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows Buy ticket next to the link when both flags are on', () => {
+    vi.mocked(useFlag).mockReturnValue(true)
+    renderCard()
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Buy a ticket for Murder, She Wrote',
+      }),
+    ).toHaveTextContent('Buy ticket')
+    expect(screen.getByRole('link', { name: /Open/ })).toBeInTheDocument()
   })
 
   it('has no star for a guest', () => {

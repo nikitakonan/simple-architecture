@@ -1,12 +1,14 @@
 import { StarButton } from '~/ui/StarButton'
 
+import { Actions } from './Actions'
 import { type ShowCardProps, usePresenter } from './logic/usePresenter'
 import { Poster } from './Poster'
 
 import styles from './ShowCard.module.css'
 
 export function ShowCard(props: ShowCardProps) {
-  const { card, design, openLink, trackOpen, ...favorite } = usePresenter(props)
+  const { card, design, openLink, trackOpen, buyTicketLabel, ...favorite } =
+    usePresenter(props)
 
   return (
     <li className={styles.card} data-design={design}>
@@ -39,18 +41,11 @@ export function ShowCard(props: ShowCardProps) {
         </ul>
       )}
       {card.summary && <p className={styles.summary}>{card.summary}</p>}
-      {openLink && (
-        <a
-          className={styles.open}
-          href={openLink.href}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={openLink.label}
-          onClick={trackOpen}
-        >
-          Open show
-        </a>
-      )}
+      <Actions
+        openLink={openLink}
+        onOpen={trackOpen}
+        buyTicketLabel={buyTicketLabel}
+      />
     </li>
   )
 }

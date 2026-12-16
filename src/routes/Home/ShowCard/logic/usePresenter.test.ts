@@ -28,6 +28,7 @@ const props = { show, position: 5 }
 
 describe('ShowCard usePresenter', () => {
   beforeEach(() => {
+    vi.mocked(useFlag).mockReturnValue(false)
     favoritesStore.setState({ items: [show] })
     sessionStore.setState({ status: 'ready', user: { email: 'a@b.co' } })
   })
@@ -81,6 +82,21 @@ describe('ShowCard usePresenter', () => {
       href: 'https://www.tvmaze.com/shows/1',
       label: 'Open The Office on TVmaze',
     })
+  })
+
+  it('hides the Buy ticket button while the buyTicket flag is off', () => {
+    vi.mocked(useFlag).mockReturnValue(false)
+    const { result } = renderHook(() => usePresenter(props))
+
+    expect(result.current.buyTicketLabel).toBeNull()
+  })
+
+  it('names the Buy ticket button after the show when it is on', () => {
+    vi.mocked(useFlag).mockImplementation((name) => name === 'buyTicket')
+    const { result } = renderHook(() => usePresenter(props))
+
+    expect(result.current.buyTicketLabel).toBe('Buy a ticket for The Office')
+    expect(result.current.design).toBe('classic')
   })
 
   it('keeps the same card while the show does not change', () => {

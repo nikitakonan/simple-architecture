@@ -28,6 +28,7 @@ describe('formatShow', () => {
       tone: 1,
       url: 'https://www.tvmaze.com/shows/7',
       openLabel: 'Open Murder, She Wrote on TVmaze',
+      buyTicketLabel: 'Buy a ticket for Murder, She Wrote',
     })
   })
 

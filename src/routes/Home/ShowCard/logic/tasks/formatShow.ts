@@ -17,6 +17,8 @@ export type ShowView = {
   url: string
   /** The accessible name of the link to that page. */
   openLabel: string
+  /** The accessible name of the Buy ticket button. */
+  buyTicketLabel: string
 }
 
 const TONE_COUNT = 6
@@ -50,5 +52,6 @@ export function formatShow(show: Show): ShowView {
     // TVmaze redirects /shows/<id> to the show's page.
     url: `https://www.tvmaze.com/shows/${show.id}`,
     openLabel: `Open ${show.name} on TVmaze`,
+    buyTicketLabel: `Buy a ticket for ${show.name}`,
   }
 }

@@ -24,11 +24,15 @@ export function usePresenter({ show, position }: ShowCardProps) {
   const { isFavorite, isSaving } = useFavoriteStatus(show.id)
   // The new card design, with a link to the show, is behind a flag.
   const isNewDesign = useFlag('newShowCard')
+  // Buying tickets is being built, so its button is behind a flag too.
+  const canBuyTicket = useFlag('buyTicket')
 
   return {
     card,
     design: isNewDesign ? 'new' : 'classic',
     openLink: isNewDesign ? { href: card.url, label: card.openLabel } : null,
+    // `null` hides the Buy ticket button.
+    buyTicketLabel: canBuyTicket ? card.buyTicketLabel : null,
     // The link opens by itself; this only records it.
     trackOpen: () =>
       track('show_opened', { showId: show.id, showName: show.name, position }),
