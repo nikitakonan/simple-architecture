@@ -1,10 +1,10 @@
-import { act, renderHook } from '@testing-library/react'
-
 import { fetchSession } from '~/api/auth'
 import { fetchFlags } from '~/api/flags'
-import { navigationStore } from '~/stores/navigationStore'
 
 import { usePresenter } from './usePresenter'
+
+import { trackPage } from '~/libs/analytics/adapters'
+import { renderHookWithRouter } from '~/test/renderWithRouter'
 
 vi.mock('~/api/auth')
 vi.mock('~/api/flags')
@@ -15,15 +15,14 @@ describe('App usePresenter', () => {
     vi.mocked(fetchFlags).mockReturnValue(new Promise(() => {}))
   })
 
-  it('starts on the home page and checks the session', () => {
-    const { result } = renderHook(() => usePresenter())
+  it('checks the session', () => {
+    renderHookWithRouter(() => usePresenter())
 
-    expect(result.current.page).toBe('home')
     expect(fetchSession).toHaveBeenCalledOnce()
   })
 
   it('polls the feature flags while the app is mounted', () => {
-    const { unmount } = renderHook(() => usePresenter())
+    const { unmount } = renderHookWithRouter(() => usePresenter())
     expect(fetchFlags).toHaveBeenCalledOnce()
     const signal = vi.mocked(fetchFlags).mock.lastCall?.[0]
 
@@ -31,11 +30,9 @@ describe('App usePresenter', () => {
     expect(signal?.aborted).toBe(true)
   })
 
-  it('follows the page in the store', () => {
-    const { result } = renderHook(() => usePresenter())
+  it('reports the page of the route', () => {
+    renderHookWithRouter(() => usePresenter(), '/login')
 
-    act(() => navigationStore.setState({ page: 'login' }))
-
-    expect(result.current.page).toBe('login')
+    expect(trackPage).toHaveBeenCalledExactlyOnceWith('login')
   })
 })

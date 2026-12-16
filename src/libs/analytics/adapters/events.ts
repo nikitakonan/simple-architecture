@@ -1,4 +1,4 @@
-import type { Page } from '~/stores/types'
+import type { Page } from '~/utils/paths'
 
 /** `restored`: from the URL, after a reload, a shared link or signing in. */
 export type SearchSource = 'typed' | 'suggestion' | 'restored'

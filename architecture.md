@@ -16,7 +16,7 @@ pattern, and to keep business rules separate from React:
 
 ## 1. Folder layout
 
-The tree shows what goes where, not every file. One component, HomePage, is
+The tree shows what goes where, not every file. One component, Home, is
 shown in full as the pattern for the others.
 
 ```
@@ -26,14 +26,14 @@ src/
 ├── libs/             # standalone modules, like npm packages, each with adapters/
 ├── stores/           # App-wide state: zustand stores that hold data only
 ├── tasks/            # Business tasks used by more than one component or hook
-├── utils/            # Utils used by more than one component (none yet)
+├── utils/            # Utils used by more than one component (route paths)
 ├── ui/               # App-wide UI primitives that know nothing about the domain
-├── components/       # Domain components shared by pages (none yet)
-├── pages/
-│   └── HomePage/
+├── components/       # Domain components shared by routes (none yet)
+├── routes/           # Route components, one per path; App/Routes maps paths to them
+│   └── Home/
 │       ├── index.tsx                 # the component itself (the view)
-│       ├── HomePage.module.css
-│       ├── HomePage.test.tsx
+│       ├── Home.module.css
+│       ├── Home.test.tsx
 │       ├── logic/                    # everything that isn't rendering
 │       │   ├── usePresenter.ts
 │       │   ├── usePresenter.test.ts
@@ -42,8 +42,8 @@ src/
 │       │   │   ├── getHomeView.ts
 │       │   │   └── getHomeView.test.ts
 │       │   └── utils/                # small helper functions (if needed)
-│       ├── ShowCard/                 # a child used only by HomePage: same layout
-│       └── components/               # children reused inside HomePage's subtree
+│       ├── ShowCard/                 # a child used only by Home: same layout
+│       └── components/               # children reused inside Home's subtree
 ├── test/setup.ts     # jest-dom matchers, cleanup, store resets, analytics mock
 ├── index.css         # global resets and CSS variables only
 └── main.tsx
@@ -56,7 +56,7 @@ single-use ones:
 
 1. **One component per file.** A file defines exactly one React component, and
    that file is always the `index.tsx` of the component's folder. There are no
-   flat component files like `HomePage/Header.tsx`, and no second "helper"
+   flat component files like `Home/Header.tsx`, and no second "helper"
    component declared next to the main one in the same file. If you need
    another component, give it its own folder.
 2. **Every component has its own folder.** This holds for single-use children
@@ -92,12 +92,12 @@ Code outside the folder **always imports the folder itself**, which resolves to
 
 ```ts
 // ✅ good
-import { HomePage } from './pages/HomePage'
+import { Home } from '~/routes/Home'
 import { Chip } from '~/ui/Chip'
 
 // ❌ bad: reaches into another component's internals
-import { usePresenter } from './pages/HomePage/logic/usePresenter'
-import { describeResults } from './pages/HomePage/logic/tasks/describeResults'
+import { usePresenter } from '~/routes/Home/logic/usePresenter'
+import { describeResults } from '~/routes/Home/logic/tasks/describeResults'
 import styles from '~/ui/Chip/Chip.module.css'
 ```
 
@@ -122,12 +122,12 @@ Answer these questions in order:
      `onClick`, and `selected`, and never import from `api/` or use domain types
      like `Show`.
    - `src/components/` holds shared components that know about the domain,
-     like a `ShowCard` if several pages showed it. There are none yet.
+     like a `ShowCard` if several routes showed it. There are none yet.
 2. **Is it reused inside one parent's subtree (rendered from two or more places
    in it)?** Put it in that parent's `components/` folder, as a full component
-   folder: `HomePage/components/Pagination/`.
+   folder: `Home/components/Pagination/`.
 3. **Is it used only once, by one parent?** Put it in its own component folder
-   directly inside the parent's folder: `HomePage/Header/`, with `index.tsx`,
+   directly inside the parent's folder: `Home/Header/`, with `index.tsx`,
    `Header.module.css`, `Header.test.tsx`, and a `logic/` folder if it has
    logic. It isn't exported from the parent's `index.tsx`; it's an
    implementation detail.
@@ -144,7 +144,7 @@ folder keeps the rule "one presenter per view".
 
 - A single-use child starts being used in a second place in the subtree → move
   its folder into the parent's `components/`.
-- A component in `Page/components/` is needed by another page → move it to
+- A component in `Route/components/` is needed by another route → move it to
   `src/components/` (or to `src/ui/` if it has no domain knowledge).
 - Never import from another component's `components/` folder. If you need
   something from there, move it up.
@@ -183,10 +183,10 @@ effects, or derived data. When the presenter needs the component's props,
 declare the props type in `logic/usePresenter.ts` and call
 `usePresenter(props)` from the view.
 
-### Example: HomePage
+### Example: Home
 
 ```ts
-// src/pages/HomePage/logic/usePresenter.ts (simplified)
+// src/routes/Home/logic/usePresenter.ts (simplified)
 import { useDebounce } from '~/hooks/useDebounce'
 
 import { describeResults } from './tasks/describeResults'
@@ -235,7 +235,7 @@ small hook in `logic/` or in `src/hooks/`, and the rules behind each step are
 tasks in `logic/tasks/`. A local hook keeps the React state:
 
 ```ts
-// src/pages/HomePage/logic/useBrowseState.ts
+// src/routes/Home/logic/useBrowseState.ts
 import { useCallback, useState } from 'react'
 
 export function useBrowseState(query: string) {
@@ -260,7 +260,7 @@ export function useBrowseState(query: string) {
 ```
 
 ```tsx
-// src/pages/HomePage/index.tsx
+// src/routes/Home/index.tsx
 import { Chip } from '~/ui/Chip'
 import { Spinner } from '~/ui/Spinner'
 
@@ -270,9 +270,9 @@ import { Header } from './Header'
 import { usePresenter } from './logic/usePresenter'
 import { ShowCard } from './ShowCard'
 
-import styles from './HomePage.module.css'
+import styles from './Home.module.css'
 
-export function HomePage() {
+export function Home() {
   const {
     query,
     changeQuery,
@@ -329,17 +329,17 @@ export function HomePage() {
 Notes on this example:
 
 - `Header`, `ShowCard` and `ErrorState` are each used in one place → their
-  own folders directly in `HomePage/` (`HomePage/Header/`,
-  `HomePage/ShowCard/`, `HomePage/ErrorState/`).
+  own folders directly in `Home/` (`Home/Header/`,
+  `Home/ShowCard/`, `Home/ErrorState/`).
 - `Pagination` is rendered twice (above and below the list) → it goes in
-  `HomePage/components/Pagination/`.
+  `Home/components/Pagination/`.
 - `Chip` and `Spinner` are generic → `src/ui/`.
 - The view imports only `./logic/usePresenter` from `logic/`.
 
 ### Example: a single-use child without logic
 
 ```tsx
-// src/pages/HomePage/Header/index.tsx
+// src/routes/Home/Header/index.tsx
 import styles from './Header.module.css'
 
 type HeaderProps = {
@@ -364,7 +364,7 @@ export function Header({ query, onQueryChange }: HeaderProps) {
 ```
 
 `Header` has no state or derived data, so its folder has no `logic/`. It is
-still a folder (`HomePage/Header/`), not a flat `HomePage/Header.tsx`.
+still a folder (`Home/Header/`), not a flat `Home/Header.tsx`.
 
 ### Example: a UI primitive
 
@@ -413,8 +413,8 @@ limit, split it:
 
 A presenter can import:
 
-- **Local hooks from its own `logic/` folder**: `HomePage/logic/useSearchParam.ts`,
-  `HomePage/logic/useShowsPage.ts`, `ShowCard/logic/useFavoriteStatus.ts`.
+- **Local hooks from its own `logic/` folder**: `Home/logic/useSearchParam.ts`,
+  `Home/logic/useShowsPage.ts`, `ShowCard/logic/useFavoriteStatus.ts`.
   Use these for React logic that belongs to this component only, including
   reading a store.
 - **Shared hooks from `src/hooks/`**: `useDebounce`, `useRequest` (loads data
@@ -461,7 +461,9 @@ Tasks are **framework-agnostic**: plain TypeScript functions.
 - No other direct I/O: a task never calls `fetch`, `localStorage`, `window`,
   or an `src/api/` function itself. It declares what it needs as an
   **abstraction** (a TypeScript type describing the dependency) and receives
-  the concrete implementation as an argument.
+  the concrete implementation as an argument. Changing the route works the
+  same way: the task takes a `navigate: Navigate` argument (`~/utils/paths`)
+  and the presenter passes in React Router's `useNavigate()`.
 - It may import domain types with `import type` (for example `Show` from
   `src/api/types.ts`), the stores, and other tasks from the same `tasks/`
   folder or from `src/tasks/` (`toggleFavorite` calls `describeFavoriteChange`
@@ -477,7 +479,7 @@ implementation change (another API, a mock, storage) without touching the
 business rule.
 
 ```ts
-// src/pages/ProfileMenu/logic/tasks/logout.ts
+// src/routes/ProfileMenu/logic/tasks/logout.ts
 export type AuthApi = {
   revokeSession: (token: string) => Promise<void>
 }
@@ -507,7 +509,7 @@ The presenter wires the concrete implementations in and keeps the React side
 (state, effects, handlers):
 
 ```ts
-// src/pages/ProfileMenu/logic/usePresenter.ts
+// src/routes/ProfileMenu/logic/usePresenter.ts
 import { useState } from 'react'
 
 import { authApi } from '~/api/auth'
@@ -537,7 +539,7 @@ shapes; the task never imports them. Concrete implementations live in
 Many tasks have no dependencies at all; they take data and return data:
 
 ```ts
-// src/pages/HomePage/logic/tasks/describeResults.ts
+// src/routes/Home/logic/tasks/describeResults.ts
 type ResultsInput = { total: number; filtered: number; genre: string | null }
 
 /** "12 shows", or "4 Drama of 12 shows" when a genre is selected. */
@@ -564,13 +566,13 @@ Reusable tasks are global: they live in `src/tasks/` and are imported as
 - Shared tasks are imported by presenters, local hooks, shared hooks, and
   other tasks. Views, `ui/`, and `api/` never import them.
 
-A task that only transforms data needs no dependencies at all. HomePage's
+A task that only transforms data needs no dependencies at all. Home's
 `normalizeShowsRequest` is a pure function, and the local hook `useShowsPage`
 calls the API client with its result and keeps the React side (the
 `AbortController`, the loading and error state, retries):
 
 ```ts
-// src/pages/HomePage/logic/useShowsPage.ts (excerpt)
+// src/routes/Home/logic/useShowsPage.ts (excerpt)
 import { fetchShowsPage } from '~/api/shows'
 
 import { normalizeShowsRequest } from './tasks/normalizeShowsRequest'
@@ -632,7 +634,7 @@ a technical helper (`formatDate`); a business rule is a task.
 
 - `src/hooks/` holds reusable hooks that aren't tied to one view, like
   `useDebounce`. A hook used by one component lives in that component's
-  `logic/` folder instead (`HomePage/logic/useShowsPage.ts` calls the
+  `logic/` folder instead (`Home/logic/useShowsPage.ts` calls the
   API client and keeps the `AbortController` and the loading, error, and
   success states). Presenters use these hooks; views
   never import them. A shared hook
@@ -676,12 +678,12 @@ State that several components share (the favorites, the session) lives in
   passed in; a hook isn't needed just to return a function that calls a task.
   ShowCard's and Favorites' presenters both call `toggleFavorite` this way.
   A hook is used only when writing needs React, like
-  `HomePage/logic/useLoadFavorites()`, which loads the list in an effect when
+  `Home/logic/useLoadFavorites()`, which loads the list in an effect when
   the page mounts. Presenter tests replace the task with
   `vi.mock('~/tasks/toggleFavorite')`:
 
   ```ts
-  // src/pages/HomePage/ShowCard/logic/usePresenter.ts (excerpt)
+  // src/routes/Home/ShowCard/logic/usePresenter.ts (excerpt)
   toggleFavorite: () => void toggleFavorite(show, favoritesApi),
   ```
 
@@ -746,7 +748,7 @@ The libs today:
 - `libs/featureFlags`: reads the flags an admin sets on the server and polls
   for changes (below).
 - `libs/toast`: one short message at a time that hides itself. Tasks call
-  `showToast(text)`, HomePage's presenter reads `useToast()` and renders
+  `showToast(text)`, Home's presenter reads `useToast()` and renders
   `~/ui/Toast`; the lib holds the state and the timer, `ui/` the look.
 - `libs/analytics`: sends analytics events in batches with
   `navigator.sendBeacon`, tracks pages and reports uncaught errors (below).
@@ -773,14 +775,15 @@ Analytics events are recorded with `track(name, props)` from
 - **Never track who the user is**: no email or other personal data. The
   context (page, signed-in or not, flags, build) is added by the adapter.
 - `main.tsx` calls `startAnalytics()` once, before rendering; the App
-  presenter reports the page with `useTrackPage(page)`.
+  presenter reports the page of the current route with
+  `useTrackPage(getPage(pathname))`.
 
 ## 8. Dependency rules
 
 Imports may only point "down" this list:
 
 ```
-pages  →  components  →  ui
+routes  →  components  →  ui
   │           │
   └─────┬─────┘
         ▼
@@ -798,8 +801,8 @@ pages  →  components  →  ui
 ```
 
 - `ui/` imports nothing from `api/`, `hooks/`, `tasks/`, `components/`, or
-  `pages/`.
-- `components/` never imports from `pages/`.
+  `routes/`.
+- `components/` never imports from `routes/`.
 - `api/` imports nothing from React or from the rest of the app.
 - `stores/` imports only `zustand/vanilla` and types from `api/types`. Tasks
   import a store to read and write it; hooks (shared or local) import a store
@@ -819,8 +822,8 @@ pages  →  components  →  ui
   It never imports from `hooks/`, `tasks/`, or `api/` (type-only imports of API
   types for props are fine), and never imports local hooks or tasks from its
   own `logic/` folder.
-- Local hooks (`HomePage/logic/useBrowseState.ts`) and tasks
-  (`HomePage/logic/tasks/describeResults.ts`) are imported only from inside the
+- Local hooks (`Home/logic/useBrowseState.ts`) and tasks
+  (`Home/logic/tasks/describeResults.ts`) are imported only from inside the
   same `logic/` folder.
 
 ## 9. Tests
@@ -838,7 +841,7 @@ pages  →  components  →  ui
   store after each test:
 
   ```ts
-  // src/pages/ProfileMenu/logic/tasks/logout.test.ts
+  // src/routes/ProfileMenu/logic/tasks/logout.test.ts
   import { logout } from './logout'
 
   describe('logout', () => {
@@ -861,10 +864,10 @@ pages  →  components  →  ui
   empty, results) in isolation:
 
   ```tsx
-  // src/pages/HomePage/HomePage.test.tsx
+  // src/routes/Home/Home.test.tsx
   import { render, screen } from '@testing-library/react'
 
-  import { HomePage } from '.'
+  import { Home } from '.'
   import { usePresenter } from './logic/usePresenter'
 
   vi.mock('./logic/usePresenter')
@@ -883,20 +886,20 @@ pages  →  components  →  ui
     error: null,
   } satisfies ReturnType<typeof usePresenter>
 
-  describe('HomePage', () => {
+  describe('Home', () => {
     it('shows a spinner while loading', () => {
       vi.mocked(usePresenter).mockReturnValue({
         ...basePresenter,
         status: 'loading',
       })
-      render(<HomePage />)
+      render(<Home />)
       expect(screen.getByRole('status')).toBeInTheDocument()
     })
   })
   ```
 
 - Single-use children are component folders, so they have their own
-  `Component.test.tsx` too (`HomePage/Header/Header.test.tsx`). The parent's
+  `Component.test.tsx` too (`Home/Header/Header.test.tsx`). The parent's
   test doesn't need to repeat what the child's test already covers.
 
 ## 10. Checklist for a new component
@@ -937,7 +940,7 @@ config is in `biome.json`; a custom GritQL rule is in `biome-plugins/`.
 | A view calls only `usePresenter()`                               | plugin `biome-plugins/view-only-presenter.grit`                                  |
 | Tasks import no React, hooks, or API implementations             | `style/noRestrictedImports`, override for `src/**/tasks/**`                      |
 | `ui/` doesn't depend on app code                                 | `style/noRestrictedImports`, override for `src/ui/**`                            |
-| `components/` never imports from `pages/`                        | `style/noRestrictedImports`, override for `src/components/**`                    |
+| `components/` never imports from `routes/`                       | `style/noRestrictedImports`, override for `src/components/**`                    |
 | `api/` has no React or app imports                               | `style/noRestrictedImports`, override for `src/api/**`                           |
 | Stores hold data only; tasks import them, not zustand            | `style/noRestrictedImports`, overrides for `src/stores/**` and `src/**/tasks/**` |
 | Use a lib only through its adapter; its core imports no app code | `style/noRestrictedImports`, all files and overrides for `src/libs/**`           |
@@ -949,7 +952,7 @@ Things to know when changing the config:
   why every override repeats the "import by folder" pattern. Keep it in each
   new override too.
 - Import patterns match the import path as written. A relative import that
-  doesn't name the folder, like `../HomePage/logic/usePresenter` from a
+  doesn't name the folder, like `../Home/logic/usePresenter` from a
   sibling page, isn't caught.
 - The view rules apply to `index.tsx` files. Since every component lives in
   an `index.tsx` (section 2), they cover every component; a component in any

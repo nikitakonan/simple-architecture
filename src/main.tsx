@@ -1,8 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { HashRouter } from 'react-router'
 import './index.css'
-
-import { followUrl } from '~/tasks/followUrl'
 
 import { App } from './App'
 
@@ -14,10 +13,12 @@ if (!rootElement) {
 }
 
 startAnalytics()
-followUrl()
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    {/* The hash keeps routes working on GitHub Pages, which has no rewrites. */}
+    <HashRouter>
+      <App />
+    </HashRouter>
   </StrictMode>,
 )

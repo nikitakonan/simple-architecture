@@ -51,4 +51,13 @@ describe('createPageTracker', () => {
 
     expect(onLeave).not.toHaveBeenCalled()
   })
+
+  it('knows the page on screen', () => {
+    const { pages } = setup()
+    expect(pages.current()).toBeNull()
+
+    pages.view('login')
+
+    expect(pages.current()).toBe('login')
+  })
 })

@@ -39,7 +39,7 @@
                 "group": [
                   "**/components/*/**",
                   "**/ui/*/**",
-                  "**/pages/*/**",
+                  "**/routes/*/**",
                   "!**/*.module.css"
                 ],
                 "message": "Import a component by its folder, not its inner files."
@@ -97,7 +97,7 @@
                     "group": [
                       "**/components/*/**",
                       "**/ui/*/**",
-                      "**/pages/*/**",
+                      "**/routes/*/**",
                       "!**/*.module.css"
                     ],
                     "message": "Import a component by its folder, not its inner files."
@@ -139,7 +139,7 @@
                     "group": [
                       "**/components/*/**",
                       "**/ui/*/**",
-                      "**/pages/*/**",
+                      "**/routes/*/**",
                       "!**/*.module.css"
                     ],
                     "message": "Import a component by its folder, not its inner files."
@@ -149,8 +149,8 @@
                     "message": "Use a lib through its adapter: ~/libs/<name>/adapters."
                   },
                   {
-                    "group": ["**/pages/**", "**/pages"],
-                    "message": "components/ must not import from pages/."
+                    "group": ["**/routes/**", "**/routes"],
+                    "message": "components/ must not import from routes/."
                   }
                 ]
               }
@@ -172,7 +172,7 @@
                     "group": [
                       "**/components/*/**",
                       "**/ui/*/**",
-                      "**/pages/*/**",
+                      "**/routes/*/**",
                       "!**/*.module.css"
                     ],
                     "message": "Import a component by its folder, not its inner files."
@@ -189,7 +189,7 @@
                       "**/stores/**",
                       "**/tasks/**",
                       "**/components/**",
-                      "**/pages/**"
+                      "**/routes/**"
                     ],
                     "message": "ui/ must not depend on app code."
                   }
@@ -218,7 +218,7 @@
                     "group": [
                       "**/components/*/**",
                       "**/ui/*/**",
-                      "**/pages/*/**",
+                      "**/routes/*/**",
                       "!**/*.module.css"
                     ],
                     "message": "Import a component by its folder, not its inner files."
@@ -232,7 +232,7 @@
                       "**/hooks/**",
                       "**/components/**",
                       "**/ui/**",
-                      "**/pages/**",
+                      "**/routes/**",
                       "../use*",
                       "../../use*",
                       "*.css"
@@ -312,7 +312,7 @@
                       "**/stores/**",
                       "**/components/**",
                       "**/ui/**",
-                      "**/pages/**"
+                      "**/routes/**"
                     ],
                     "message": "api/ must not import app code."
                   }
@@ -340,7 +340,7 @@
                     "group": [
                       "**/components/*/**",
                       "**/ui/*/**",
-                      "**/pages/*/**",
+                      "**/routes/*/**",
                       "!**/*.module.css"
                     ],
                     "message": "Import a component by its folder, not its inner files."
@@ -355,7 +355,7 @@
                       "**/tasks/**",
                       "**/components/**",
                       "**/ui/**",
-                      "**/pages/**"
+                      "**/routes/**"
                     ],
                     "message": "Stores hold data only. The rules that change them are tasks."
                   },
@@ -403,7 +403,7 @@
                     "group": [
                       "**/components/*/**",
                       "**/ui/*/**",
-                      "**/pages/*/**",
+                      "**/routes/*/**",
                       "!**/*.module.css"
                     ],
                     "message": "Import a component by its folder, not its inner files."

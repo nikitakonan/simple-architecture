@@ -7,6 +7,8 @@ export type PageTrackerOptions<Page extends string> = {
 export type PageTracker<Page extends string> = {
   /** The page now on screen. Reporting the same page again does nothing. */
   view: (page: Page) => void
+  /** The page last viewed, `null` before the first one. */
+  current: () => Page | null
   /** The tab was hidden or closed. */
   hide: () => void
   /** The tab is visible again. */
@@ -14,7 +16,8 @@ export type PageTracker<Page extends string> = {
 }
 
 /**
- * Tells when a page is viewed and left, for apps without a router. Hiding the
+ * Tells when a page is viewed and left; the app reports each page it shows,
+ * from its router or its own state. Hiding the
  * tab counts as leaving, because a hidden tab may never come back. After a
  * return the time starts again, so a page's total is the sum of its leaves.
  */
@@ -42,6 +45,7 @@ export function createPageTracker<Page extends string>({
       shownAt = Date.now()
       onView(page, { isFirst })
     },
+    current: () => current,
     hide,
     show() {
       if (current !== null) shownAt ??= Date.now()

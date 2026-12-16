@@ -42,8 +42,8 @@ fails the type check. Add a new event there first.
 
 Helpers:
 
-| Function                                 | What it does                                                  |
-| ---------------------------------------- | ------------------------------------------------------------- |
-| `createStoredId({ key, getStorage })`    | Returns a getter of a random id kept in storage               |
-| `createPageTracker({ onView, onLeave })` | Reports each page once and how long it was on screen          |
-| `createErrorReporter({ onReport })`      | Reports errors nobody caught, each once, up to 10 a page load |
+| Function                                 | What it does                                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `createStoredId({ key, getStorage })`    | Returns a getter of a random id kept in storage                                             |
+| `createPageTracker({ onView, onLeave })` | Reports each page once and how long it was on screen; `current()` is the page now on screen |
+| `createErrorReporter({ onReport })`      | Reports errors nobody caught, each once, up to 10 a page load                               |

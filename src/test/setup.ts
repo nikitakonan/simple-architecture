@@ -3,7 +3,6 @@ import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 
 import { favoritesStore } from '~/stores/favoritesStore'
-import { navigationStore } from '~/stores/navigationStore'
 import { sessionStore } from '~/stores/sessionStore'
 
 import { track, trackPage } from '~/libs/analytics/adapters'
@@ -26,5 +25,4 @@ afterEach(() => {
   vi.mocked(track).mockClear()
   vi.mocked(trackPage).mockClear()
   sessionStore.setState(sessionStore.getInitialState(), true)
-  navigationStore.setState(navigationStore.getInitialState(), true)
 })

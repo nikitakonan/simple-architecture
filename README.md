@@ -11,7 +11,7 @@ A small React app for searching and browsing TV shows with the public [TVmaze AP
 - [x] **Sign-in:** a separate login page with a single email field (no password, sign-up or recovery). The API server starts a session and keeps its id in an `HttpOnly` cookie. The header shows the signed-in email and a "Log out" button. Search works without signing in.
 - [x] **Personal favorites:** each signed-in user has their own favorites list, kept on the server by email (`GET /favorites`, `PUT`/`DELETE /favorites/:id` answer `401` without a session). Logging out and signing in again with the same email brings the list back. A guest can search and browse, but the cards have no star and the "Favorites" button is hidden. The lists live in Worker memory (`server/src/favorites/memoryFavorites.ts`), so a restart empties them.
 - [x] **Analytics:** every meaningful action (pages, typing, searches, filters, pagination, favorites, sign-in and sign-out) and every uncaught browser error is sent to the API server as an event, without a third-party service. See [Analytics](#analytics).
-- [x] **Analytics page:** the "Analytics" link in the header (or `/#analytics`) lists the signed-in users with events and one group for everything done without signing in; clicking one shows their history, the newest first. See [Analytics](#analytics).
+- [x] **Analytics page:** the "Analytics" link in the header (or `/#/analytics`) lists the signed-in users with events and one group for everything done without signing in; clicking one shows their history, the newest first. See [Analytics](#analytics).
 - [x] **Stretch goal:** data fetching is written by hand, without `useQuery`.
 
 ## Tech stack
@@ -46,7 +46,7 @@ npm run dev
 | `npm run lint`      | Biome lint only                                  |
 | `npm run format`    | Format all files with Biome                      |
 
-To run a single test file: `npx vitest run src/pages/HomePage/HomePage.test.tsx` (add `-t "<name>"` to filter by test name).
+To run a single test file: `npx vitest run src/routes/Home/Home.test.tsx` (add `-t "<name>"` to filter by test name).
 
 ## Project structure
 
@@ -55,18 +55,19 @@ The code follows a Model–View–Presenter split. The full rules are in [archit
 ```
 src/
   main.tsx                # entry point, renders App
-  App/                    # app shell: checks the session, shows HomePage or LoginPage
+  App/                    # app shell: checks the session, renders Routes
+    Routes/               # all React Router routes: / Home, /login Login, /analytics Analytics
   index.css               # global styles (reset, root variables)
   api/                    # Model: API client (shows.ts) and types (no React)
   hooks/                  # shared non-UI hooks: useDebounce, useRequest
   tasks/                  # shared business tasks (plain TS): toggleFavorite
   ui/                     # generic UI primitives with no domain knowledge (Chip)
   components/             # shared components that know the domain (ErrorState)
-  pages/
-    HomePage/
+  routes/                 # route components, one folder per route
+    Home/
       index.tsx           # the page view
-      HomePage.module.css
-      HomePage.test.tsx
+      Home.module.css
+      Home.test.tsx
       logic/
         usePresenter.ts   # the page's presenter: state, effects, handlers
         usePresenter.test.ts
@@ -84,10 +85,14 @@ src/
       GenreFilter/
       ShowCard/           # logic/usePresenter.ts + logic/tasks/formatShow.ts
       UserMenu/           # "Sign in", or the email and "Log out"
-    LoginPage/            # the email form; logic/tasks/logIn.ts
       Pagination/         # logic/usePresenter.ts (page buttons state)
+    Login/                # the email form; logic/tasks/logIn.ts
+    Analytics/            # users and their event history
   test/
     setup.ts              # Vitest setup: jest-dom matchers, cleanup
+    renderWithRouter.tsx  # render / renderHook inside a MemoryRouter
+  utils/
+    paths.ts              # route paths, page names, the Navigate type
 ```
 
 ## API server (`server/`)

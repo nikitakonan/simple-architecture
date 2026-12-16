@@ -1,14 +1,8 @@
 import { usePresenter } from './logic/usePresenter'
+import { Routes } from './Routes'
 
-import { AnalyticsPage } from '~/pages/AnalyticsPage'
-import { HomePage } from '~/pages/HomePage'
-import { LoginPage } from '~/pages/LoginPage'
-
-/** The app shell: checks the session and shows the current page. */
+/** The app shell: checks the session and shows the route of the URL. */
 export function App() {
-  const { page } = usePresenter()
-
-  if (page === 'login') return <LoginPage />
-  if (page === 'analytics') return <AnalyticsPage />
-  return <HomePage />
+  usePresenter()
+  return <Routes />
 }

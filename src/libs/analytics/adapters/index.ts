@@ -1,8 +1,9 @@
 import { sendEvents } from '~/api/events'
-import type { Page } from '~/stores/types'
 
 import type { AppEvents } from './events'
 import { getContext } from './getContext'
+
+import type { Page } from '~/utils/paths'
 
 export type { AppEvents, FavoriteSource, SearchSource } from './events'
 
@@ -38,7 +39,7 @@ const pages = createPageTracker<Page>({
 const analytics = createAnalytics({
   send: sendEvents,
   getIds: () => ({ visitorId: getVisitorId(), visitId: getVisitId() }),
-  getContext,
+  getContext: () => getContext(pages.current()),
   onHide: pages.hide,
   onShow: pages.show,
   onError: (error) => console.warn('Analytics failed.', error),

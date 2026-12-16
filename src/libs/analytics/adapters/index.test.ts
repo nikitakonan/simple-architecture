@@ -1,5 +1,4 @@
 import { sendEvents } from '~/api/events'
-import { navigationStore } from '~/stores/navigationStore'
 import { sessionStore } from '~/stores/sessionStore'
 
 import { startAnalytics, trackPage } from '.'
@@ -12,7 +11,6 @@ it('sends the page events with the context when the tab closes', () => {
   startAnalytics()
   trackPage('home')
   sessionStore.setState({ status: 'ready', user: { email: 'ann@mail.com' } })
-  navigationStore.setState({ page: 'login' })
   trackPage('login')
   window.dispatchEvent(new Event('pagehide'))
 
