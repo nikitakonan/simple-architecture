@@ -56,3 +56,8 @@ export type Ticket = {
   /** When it was bought, as an ISO 8601 date and time in UTC. */
   purchasedAt: string
 }
+
+/** `GET /tickets`: the signed-in user's tickets, soonest showtime first. */
+export type Tickets = {
+  items: Ticket[]
+}

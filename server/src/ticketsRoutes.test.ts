@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { Seats, Showtimes, Theaters, Ticket } from './contract'
+import type { Seats, Showtimes, Theaters, Ticket, Tickets } from './contract'
 import { ORIGIN, setup, tvmazeShow } from './favoritesRoutes.testUtils'
 
 const ORDER = { showId: 7, theaterId: 1, showtimeId: 1, seatId: 'A1' }
@@ -70,5 +70,48 @@ describe('/tickets', () => {
     expect((await buy({}, 'ann@example.com')).status).toBe(400)
     const unknown = await buy({ ...ORDER, seatId: 'Z9' }, 'ann@example.com')
     expect(unknown.status).toBe(404)
+  })
+
+  it("lists only the signed-in user's tickets", async () => {
+    const api = setup(vi.fn(async (id: number) => tvmazeShow(id, 'Lost')))
+    const call = (method: string, cookie: string, body?: unknown) =>
+      api.app.request(
+        '/tickets',
+        {
+          method,
+          headers: {
+            Origin: ORIGIN,
+            Cookie: cookie,
+            'Content-Type': 'application/json',
+          },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        },
+        { ALLOWED_ORIGINS: ORIGIN },
+      )
+
+    const ann = await api.logIn('alice@example.com')
+    await call('POST', ann, ORDER)
+    const bob = await api.logIn('bob@example.com')
+
+    const response = await call('GET', ann)
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    const annTickets = (await response.json()) as Tickets
+    expect(annTickets.items).toHaveLength(1)
+    const bobTickets = (await (await call('GET', bob)).json()) as Tickets
+    expect(bobTickets.items).toHaveLength(0)
+  })
+
+  it('refuses a guest to list tickets', async () => {
+    const api = setup()
+    const response = await api.app.request(
+      '/tickets',
+      { method: 'GET', headers: { Origin: ORIGIN } },
+      { ALLOWED_ORIGINS: ORIGIN },
+    )
+
+    expect(response.status).toBe(401)
+    await expect(response.json()).resolves.toEqual({
+      error: 'Sign in to see your tickets.',
+    })
   })
 })

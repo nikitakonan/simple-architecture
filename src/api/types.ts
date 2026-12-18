@@ -26,6 +26,7 @@ export type {
   Theaters,
   Ticket,
   TicketOrder,
+  Tickets,
   User,
 } from '../../server/src/contract'
 

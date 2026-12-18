@@ -8,12 +8,20 @@ import {
   type TicketsDb,
 } from './tasks/buyTicket'
 import { findSession } from './tasks/findSession'
+import { listTickets } from './tasks/listTickets'
 import { parseId } from './tasks/parseId'
 import { parseTicketOrder } from './tasks/parseTicketOrder'
 import type { SessionStore } from './tasks/startSession'
 
 import { SESSION_COOKIE } from './authRoutes'
-import type { ApiError, Seats, Showtimes, Theaters, Ticket } from './contract'
+import type {
+  ApiError,
+  Seats,
+  Showtimes,
+  Theaters,
+  Ticket,
+  Tickets,
+} from './contract'
 
 export type TicketsDeps = {
   catalog: TicketCatalog
@@ -52,6 +60,21 @@ export function ticketsRoutes(deps: TicketsDeps) {
     const items = catalog.seats(theaterId.value, showtimeId.value)
     if (!items) return c.json(notFound('showtime'), 404)
     return c.json({ items } satisfies Seats)
+  })
+
+  // The list belongs to a user, so a guest can't see one.
+  routes.get('/', async (c) => {
+    c.header('Cache-Control', 'no-store')
+    const user = await findSession(getCookie(c, SESSION_COOKIE), {
+      sessions,
+      now,
+    })
+    if (!user) {
+      const body = { error: 'Sign in to see your tickets.' }
+      return c.json(body satisfies ApiError, 401)
+    }
+    const body = await listTickets(tickets.forUser(user.email))
+    return c.json(body satisfies Tickets)
   })
 
   // A ticket belongs to a user, so a guest can't buy one.

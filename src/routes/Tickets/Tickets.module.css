@@ -15,6 +15,15 @@
   letter-spacing: -0.02em;
 }
 
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .empty {
   display: flex;
   flex-direction: column;
@@ -37,14 +46,24 @@
   color: var(--color-text-muted);
 }
 
+.status {
+  margin: 0;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
 .back {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   height: var(--control-size);
   padding: 0 18px;
+  border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
 }
