@@ -23,7 +23,7 @@ it('sends the page events with the context when the tab closes', () => {
         page: 'home',
         isSignedIn: null,
         newShowCard: false,
-        appVersion: 'dev',
+        appVersion: __APP_VERSION__,
       },
       props: { page: 'home', referrer: null },
     },
