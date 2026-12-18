@@ -1,7 +1,7 @@
 language js
 
 // A view (a component's index.tsx) may call only one hook: usePresenter().
-// All other hooks belong in logic/usePresenter.ts. See architecture.md, section 4.
+// All other hooks belong in logic/usePresenter.ts. See docs/views-and-presenters.md.
 `$hook($args)` where {
   $hook <: r"^use[A-Z].*",
   not $hook <: `usePresenter`,

@@ -50,7 +50,7 @@ To run a single test file: `npx vitest run src/routes/Home/Home.test.tsx` (add `
 
 ## Project structure
 
-The code follows a Model–View–Presenter split. The full rules are in [architecture.md](architecture.md).
+The code follows a Model–View–Presenter split. The full rules are in [docs/architecture.md](docs/architecture.md).
 
 ```
 src/
