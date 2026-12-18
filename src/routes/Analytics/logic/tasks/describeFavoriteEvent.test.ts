@@ -6,11 +6,11 @@ describe('describeFavoriteEvent', () => {
       describeFavoriteEvent('favorite_added', {
         showId: 2,
         showName: 'Fargo',
-        source: 'panel',
+        source: 'profile',
       }),
     ).toEqual({
       text: 'Added “Fargo” to favorites',
-      details: ['from the favorites list'],
+      details: ['from the profile page'],
     })
   })
 
@@ -30,16 +30,6 @@ describe('describeFavoriteEvent', () => {
         action: 'remove',
       })?.text,
     ).toBe('Couldn’t remove show #1 from favorites')
-  })
-
-  it('describes the favorites list', () => {
-    expect(describeFavoriteEvent('favorites_opened', { count: 3 })).toEqual({
-      text: 'Opened the favorites list',
-      details: ['3 shows'],
-    })
-    expect(
-      describeFavoriteEvent('favorites_closed', { method: 'escape' })?.details,
-    ).toEqual(['with Escape'])
   })
 
   it('is null for other events', () => {

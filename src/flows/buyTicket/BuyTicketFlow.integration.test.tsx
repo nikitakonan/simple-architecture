@@ -24,7 +24,7 @@ function renderFlow() {
   return renderWithRouter(
     <Routes>
       <Route path="/buy/*" element={<BuyTicketFlow />} />
-      <Route path="/tickets" element={<p>Tickets page</p>} />
+      <Route path="/profile/tickets" element={<p>Tickets page</p>} />
     </Routes>,
     '/buy/summary',
   )
@@ -47,7 +47,7 @@ describe('BuyTicketFlow integration', () => {
     )
 
     expect(ticketsApi.buyTicket).toHaveBeenCalledOnce()
-    expect(getPathname()).toBe('/tickets')
+    expect(getPathname()).toBe('/profile/tickets')
     expect(screen.getByText('Tickets page')).toBeInTheDocument()
   })
 })

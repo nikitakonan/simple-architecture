@@ -8,7 +8,7 @@ import { readLabel, readNumber, readText } from '../utils/readProp'
 
 export type AppEventName = Extract<
   keyof AppEvents,
-  `page_${string}` | 'exception_thrown'
+  `page_${string}` | 'exception_thrown' | 'profile_tab_changed'
 >
 
 const PAGES: Record<Page, string> = {
@@ -17,10 +17,15 @@ const PAGES: Record<Page, string> = {
   analytics: 'the analytics page',
   buyTicket: 'the ticket purchase',
   tickets: 'the tickets page',
+  profile: 'the profile page',
 }
 const ERROR_KINDS: Record<AppEvents['exception_thrown']['kind'], string> = {
   error: 'The app hit an error',
   unhandled_rejection: 'A request or promise failed unhandled',
+}
+const PROFILE_TABS: Record<AppEvents['profile_tab_changed']['tab'], string> = {
+  tickets: 'the tickets tab',
+  favorites: 'the favorites tab',
 }
 
 const page = (props: EventProps) => readLabel(props, 'page', PAGES) ?? 'a page'
@@ -57,6 +62,10 @@ const SENTENCES: Record<AppEventName, (props: EventProps) => Sentence> = {
     // The stack is long and only useful with the source maps: not shown.
     text: readLabel(props, 'kind', ERROR_KINDS) ?? ERROR_KINDS.error,
     details: listDetails(readText(props, 'message')),
+  }),
+  profile_tab_changed: (props) => ({
+    text: `Opened ${readLabel(props, 'tab', PROFILE_TABS) ?? 'a profile tab'}`,
+    details: [],
   }),
 }
 

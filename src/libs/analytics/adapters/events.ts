@@ -3,7 +3,7 @@ import type { Page } from '~/utils/paths'
 /** `restored`: from the URL, after a reload, a shared link or signing in. */
 export type SearchSource = 'typed' | 'suggestion' | 'restored'
 
-export type FavoriteSource = 'card' | 'panel'
+export type FavoriteSource = 'card' | 'profile'
 
 /**
  * Every event of the app with its details: `track` accepts nothing else. A
@@ -46,8 +46,8 @@ export type AppEvents = {
     source: FavoriteSource
   }
   favorite_failed: { showId: number; action: 'add' | 'remove' }
-  favorites_opened: { count: number }
-  favorites_closed: { method: 'button' | 'escape' | 'outside_click' }
+  /** Which tab of the profile page is now shown. */
+  profile_tab_changed: { tab: 'tickets' | 'favorites' }
 
   login_opened: undefined
   /** "Back to search" on the login page. */

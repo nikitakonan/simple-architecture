@@ -1,13 +1,10 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { logOut } from '~/api/auth'
 import { sessionStore } from '~/stores/sessionStore'
 
 import { renderWithRouter } from '~/test/renderWithRouter'
 import { UserMenu } from '.'
-
-vi.mock('~/api/auth')
 
 describe('UserMenu', () => {
   it('renders nothing while the session is being checked', () => {
@@ -25,18 +22,16 @@ describe('UserMenu', () => {
     expect(getPathname()).toBe('/login')
   })
 
-  it('shows the email of the user and logs out', async () => {
-    vi.mocked(logOut).mockResolvedValue({ user: null })
+  it('links the email to the profile page', () => {
     sessionStore.setState({
       status: 'ready',
       user: { email: 'ann@example.com' },
     })
+
     renderWithRouter(<UserMenu />)
-    expect(screen.getByText('ann@example.com')).toBeVisible()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
-
-    expect(logOut).toHaveBeenCalledOnce()
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'ann@example.com' }),
+    ).toHaveAttribute('href', '/profile')
   })
 })

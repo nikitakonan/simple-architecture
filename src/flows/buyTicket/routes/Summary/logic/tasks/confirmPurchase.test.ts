@@ -27,7 +27,7 @@ describe('confirmPurchase', () => {
       showtimeId: 3,
       seatId: 'A1',
     })
-    expect(navigate).toHaveBeenCalledExactlyOnceWith('/tickets', {
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/profile/tickets', {
       replace: true,
     })
     expect(purchaseStore.getState().show).toBeNull()

@@ -3,12 +3,11 @@ import { screen } from '@testing-library/react'
 import { usePresenter } from './logic/usePresenter'
 
 import { renderWithRouter } from '~/test/renderWithRouter'
-import { Tickets } from '.'
+import { TicketsTab } from '.'
 
 vi.mock('./logic/usePresenter')
 
 const base = {
-  redirect: null,
   isLoading: false,
   isError: false,
   error: null,
@@ -16,26 +15,12 @@ const base = {
   tickets: [],
 }
 
-describe('Tickets', () => {
-  it('redirects a guest to the sign-in page', () => {
-    vi.mocked(usePresenter).mockReturnValue({
-      ...base,
-      redirect: { to: '/login', state: { returnTo: '/tickets' } },
-    })
-
-    const { getPathname } = renderWithRouter(<Tickets />, '/tickets')
-
-    expect(getPathname()).toBe('/login')
-  })
-
+describe('TicketsTab', () => {
   it('shows the empty state when there are no tickets', () => {
     vi.mocked(usePresenter).mockReturnValue(base)
 
-    renderWithRouter(<Tickets />, '/tickets')
+    renderWithRouter(<TicketsTab />)
 
-    expect(
-      screen.getByRole('heading', { name: 'Your tickets' }),
-    ).toBeInTheDocument()
     expect(screen.getByText('No upcoming shows here yet.')).toBeInTheDocument()
   })
 
@@ -55,7 +40,7 @@ describe('Tickets', () => {
       ],
     })
 
-    renderWithRouter(<Tickets />, '/tickets')
+    renderWithRouter(<TicketsTab />)
 
     expect(screen.getByRole('heading', { name: 'Lost' })).toBeInTheDocument()
     expect(screen.getByText('Aurora Cinema · Seat A1')).toBeInTheDocument()
@@ -69,7 +54,7 @@ describe('Tickets', () => {
       error: 'TVmaze did not respond.',
     })
 
-    renderWithRouter(<Tickets />, '/tickets')
+    renderWithRouter(<TicketsTab />)
 
     expect(screen.getByRole('alert')).toBeInTheDocument()
     expect(

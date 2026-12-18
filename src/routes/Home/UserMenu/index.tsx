@@ -1,6 +1,9 @@
+import { Link } from 'react-router'
+
 import { usePresenter } from './logic/usePresenter'
 
 import styles from './UserMenu.module.css'
+import { PATHS } from '~/utils/paths'
 
 export function UserMenu() {
   const menu = usePresenter()
@@ -17,18 +20,8 @@ export function UserMenu() {
   }
 
   return (
-    <div className={styles.user}>
-      <span className={styles.email} title={menu.email}>
-        {menu.email}
-      </span>
-      <button
-        type="button"
-        className={styles.logOut}
-        disabled={menu.isLoggingOut}
-        onClick={menu.logOut}
-      >
-        {menu.isLoggingOut ? 'Logging out…' : 'Log out'}
-      </button>
-    </div>
+    <Link className={styles.email} to={PATHS.profile} title={menu.email}>
+      {menu.email}
+    </Link>
   )
 }

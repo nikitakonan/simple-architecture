@@ -1,7 +1,6 @@
 import type { EventProps, Sentence } from './describeEvent'
 
 import type { AppEvents, FavoriteSource } from '~/libs/analytics/adapters'
-import { formatCount } from '../utils/formatCount'
 import { listDetails } from '../utils/listDetails'
 import { quoteShow } from '../utils/quote'
 import { readLabel, readNumber, readText } from '../utils/readProp'
@@ -13,12 +12,7 @@ export type FavoriteEventName = Extract<
 
 const SOURCES: Record<FavoriteSource, string> = {
   card: 'from the show card',
-  panel: 'from the favorites list',
-}
-const CLOSE_METHODS: Record<AppEvents['favorites_closed']['method'], string> = {
-  button: 'with its button',
-  escape: 'with Escape',
-  outside_click: 'by clicking outside',
+  profile: 'from the profile page',
 }
 
 const SENTENCES: Record<FavoriteEventName, (props: EventProps) => Sentence> = {
@@ -43,17 +37,6 @@ const SENTENCES: Record<FavoriteEventName, (props: EventProps) => Sentence> = {
         ? `Couldn’t remove ${quoteShow(props)} from favorites`
         : `Couldn’t add ${quoteShow(props)} to favorites`,
     details: [],
-  }),
-  favorites_opened: (props) => {
-    const count = readNumber(props, 'count')
-    return {
-      text: 'Opened the favorites list',
-      details: listDetails(count !== null && formatCount(count, 'show')),
-    }
-  },
-  favorites_closed: (props) => ({
-    text: 'Closed the favorites list',
-    details: listDetails(readLabel(props, 'method', CLOSE_METHODS)),
   }),
 }
 

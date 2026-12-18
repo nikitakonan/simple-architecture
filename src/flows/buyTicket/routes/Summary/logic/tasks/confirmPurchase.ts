@@ -3,7 +3,7 @@ import { purchaseStore } from '~/flows/buyTicket/stores/purchaseStore'
 import { resetPurchase } from '~/flows/buyTicket/tasks/resetPurchase'
 
 import { track } from '~/libs/analytics/adapters'
-import { type Navigate, PATHS } from '~/utils/paths'
+import { type Navigate, PROFILE_TABS } from '~/utils/paths'
 
 export const BUY_ERROR = 'Couldn’t buy the ticket. Try again.'
 export const INCOMPLETE = 'Choose a theater, a time and a seat first.'
@@ -42,7 +42,7 @@ export async function confirmPurchase(
     seatId: seat.id,
   })
   // Back from the tickets shouldn't open a purchase that is done.
-  navigate(PATHS.tickets, { replace: true })
+  navigate(PROFILE_TABS.tickets, { replace: true })
   resetPurchase()
   return null
 }

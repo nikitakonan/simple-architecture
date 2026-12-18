@@ -68,7 +68,12 @@ describe('createErrorReporter', () => {
     const { onReport, stop } = setup()
 
     stop()
+    // jsdom reports a window `error` event as uncaught when nothing listens,
+    // so keep a no-op listener while checking the reporter is really gone.
+    const swallow = () => {}
+    window.addEventListener('error', swallow)
     throwError(new Error('late'))
+    window.removeEventListener('error', swallow)
 
     expect(onReport).not.toHaveBeenCalled()
   })

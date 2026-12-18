@@ -13,7 +13,7 @@ describe('logOut', () => {
   it('forgets the user once the server has ended the session', async () => {
     const api = { logOut: vi.fn().mockResolvedValue({ user: null }) }
 
-    await logOut(api)
+    await expect(logOut(api)).resolves.toBe(true)
 
     expect(sessionStore.getState().user).toBeNull()
     expect(getToast()?.text).toBe(LOG_OUT_DONE)
@@ -23,7 +23,7 @@ describe('logOut', () => {
   it('keeps the user signed in when the server fails', async () => {
     const api = { logOut: vi.fn().mockRejectedValue(new Error('down')) }
 
-    await logOut(api)
+    await expect(logOut(api)).resolves.toBe(false)
 
     expect(sessionStore.getState().user).toEqual(ann)
     expect(getToast()?.text).toBe(LOG_OUT_ERROR)

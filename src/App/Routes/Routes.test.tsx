@@ -5,7 +5,7 @@ import { Routes } from '.'
 
 vi.mock('~/routes/Home', () => ({ Home: () => <p>Home route</p> }))
 vi.mock('~/routes/Login', () => ({ Login: () => <p>Login route</p> }))
-vi.mock('~/routes/Tickets', () => ({ Tickets: () => <p>Tickets route</p> }))
+vi.mock('~/routes/Profile', () => ({ Profile: () => <p>Profile route</p> }))
 vi.mock('~/flows/buyTicket', () => ({
   BuyTicketFlow: () => <p>Buy ticket flow</p>,
 }))
@@ -18,7 +18,10 @@ describe('Routes', () => {
     ['/', 'Home route'],
     ['/login', 'Login route'],
     ['/analytics', 'Analytics route'],
-    ['/tickets', 'Tickets route'],
+    ['/profile', 'Profile route'],
+    ['/profile/tickets', 'Profile route'],
+    ['/profile/favorites', 'Profile route'],
+    ['/tickets', 'Profile route'],
     ['/buy', 'Buy ticket flow'],
     ['/buy/seat', 'Buy ticket flow'],
   ])('shows %s', (path, text) => {

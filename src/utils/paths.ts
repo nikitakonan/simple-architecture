@@ -5,7 +5,16 @@ export const PATHS = {
   analytics: '/analytics',
   /** A flow: its steps are sub-paths, like `/buy/theater`. */
   buyTicket: '/buy',
+  /** The profile page; its tabs are `PROFILE_TABS` sub-paths. */
+  profile: '/profile',
+  /** An old tickets link; redirects to the profile's tickets tab. */
   tickets: '/tickets',
+} as const
+
+/** The tabs of the profile page, as their own URL paths. */
+export const PROFILE_TABS = {
+  tickets: `${PATHS.profile}/tickets`,
+  favorites: `${PATHS.profile}/favorites`,
 } as const
 
 /** The pages of the app: each one is a route in `App/Routes`. */

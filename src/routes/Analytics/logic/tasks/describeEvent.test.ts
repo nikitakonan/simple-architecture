@@ -3,7 +3,7 @@ import { describeEvent } from './describeEvent'
 describe('describeEvent', () => {
   it('tells what part of the app an event is about', () => {
     expect(describeEvent('search_cleared', {}).kind).toBe('search')
-    expect(describeEvent('favorites_opened', {}).kind).toBe('favorites')
+    expect(describeEvent('favorite_added', {}).kind).toBe('favorites')
     expect(describeEvent('login_opened', {}).kind).toBe('auth')
     expect(describeEvent('exception_thrown', {}).kind).toBe('app')
   })

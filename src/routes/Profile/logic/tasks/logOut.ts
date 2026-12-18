@@ -14,16 +14,18 @@ export type LogOutApi = {
 /**
  * Logs out on the server, which ends the session and clears the cookie. The
  * app can't clear an HttpOnly cookie itself, so if the server fails the user
- * stays signed in instead of being shown as a guest who isn't one.
+ * stays signed in instead of being shown as a guest who isn't one. Returns
+ * whether the session ended, so the caller can leave the page.
  */
-export async function logOut(api: LogOutApi): Promise<void> {
+export async function logOut(api: LogOutApi): Promise<boolean> {
   try {
     await api.logOut()
   } catch {
     showToast(LOG_OUT_ERROR)
-    return
+    return false
   }
   sessionStore.setState({ status: 'ready', user: null })
   showToast(LOG_OUT_DONE)
   track('logged_out')
+  return true
 }

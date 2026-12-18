@@ -1,4 +1,5 @@
 import type { ShowsPage } from '~/api/types'
+import { useLoadFavorites } from '~/hooks/useLoadFavorites'
 import { useSignedInEmail } from '~/hooks/useSignedInEmail'
 import { describeRange } from './tasks/describeRange'
 import { describeResults } from './tasks/describeResults'
@@ -6,7 +7,6 @@ import { getHomeView } from './tasks/getHomeView'
 import { trackGenreChange } from './tasks/trackGenreChange'
 
 import { useBrowseState } from './useBrowseState'
-import { useLoadFavorites } from './useLoadFavorites'
 import { useSearchQuery } from './useSearchQuery'
 import { useShowsPage } from './useShowsPage'
 
@@ -96,8 +96,6 @@ export function usePresenter() {
       pageItemCount: results.items.length,
       total: results.matchCount,
     }),
-    // Only a signed-in user has favorites to open.
-    isSignedIn: email !== null,
     toast: useToast(),
   }
 }

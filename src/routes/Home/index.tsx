@@ -3,7 +3,6 @@ import { Toast } from '~/ui/Toast'
 import { AnalyticsLink } from './AnalyticsLink'
 import { EmptyState } from './EmptyState'
 import { ErrorState } from './ErrorState'
-import { Favorites } from './Favorites'
 import { GenreFilter } from './GenreFilter'
 import { Header } from './Header'
 import { IdleState } from './IdleState'
@@ -24,7 +23,6 @@ export function Home() {
     <div className={styles.page}>
       <Header>
         <AnalyticsLink />
-        {presenter.isSignedIn && <Favorites />}
         <UserMenu />
       </Header>
       <main className={styles.main}>

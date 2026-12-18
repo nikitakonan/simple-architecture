@@ -29,6 +29,12 @@ describe('describeAppEvent', () => {
     ).toEqual({ text: 'The app hit an error', details: ['Boom'] })
   })
 
+  it('names the profile tab that was opened', () => {
+    expect(
+      describeAppEvent('profile_tab_changed', { tab: 'favorites' }),
+    ).toEqual({ text: 'Opened the favorites tab', details: [] })
+  })
+
   it('is null for other events', () => {
     expect(describeAppEvent('logged_out', {})).toBeNull()
   })
