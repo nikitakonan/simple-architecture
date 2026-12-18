@@ -6,6 +6,8 @@ import { createMemoryEvents } from './events/memoryEvents'
 import { createMemoryFavorites } from './favorites/memoryFavorites'
 import { createMemoryFlags } from './flags/memoryFlags'
 import { createMemorySessions } from './sessions/memorySessions'
+import { createTicketCatalog } from './tickets/catalog'
+import { createMemoryTickets } from './tickets/memoryTickets'
 import { lookupTvmazeShow, searchTvmaze } from './tvmaze/client'
 import type { TvmazeSearchResult } from './tvmaze/types'
 
@@ -31,4 +33,7 @@ export default createApp({
   flags: createMemoryFlags(),
   // The latest analytics events, in memory like the rest.
   events: createMemoryEvents({ maxEvents: 1000 }),
+  // Hardcoded theaters, showtimes and seats; bought tickets in memory.
+  catalog: createTicketCatalog(Date.now),
+  tickets: createMemoryTickets(),
 })

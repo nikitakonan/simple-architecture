@@ -1,0 +1,11 @@
+language js
+
+// Outside a flow, import only the flow itself (~/flows/<name>), never its
+// files: a flow is a separate part of the app, like a micro-frontend.
+// Inside src/flows/<name>/ its own files are fine. See architecture.md, section 1 (Flows).
+`import $imports from $source` where {
+  $source <: r".~/flows/([^/'\"]+)/.+"($flow),
+  not $filename <: includes `src/flows/$flow/`,
+  not $filename <: includes "src/test/",
+  register_diagnostic(span=$source, message="Import a flow only by its entry, ~/flows/<name>. Its files are private to it.")
+}

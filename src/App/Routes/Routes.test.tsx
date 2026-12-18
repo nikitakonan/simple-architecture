@@ -5,6 +5,10 @@ import { Routes } from '.'
 
 vi.mock('~/routes/Home', () => ({ Home: () => <p>Home route</p> }))
 vi.mock('~/routes/Login', () => ({ Login: () => <p>Login route</p> }))
+vi.mock('~/routes/Tickets', () => ({ Tickets: () => <p>Tickets route</p> }))
+vi.mock('~/flows/buyTicket', () => ({
+  BuyTicketFlow: () => <p>Buy ticket flow</p>,
+}))
 vi.mock('~/routes/Analytics', () => ({
   Analytics: () => <p>Analytics route</p>,
 }))
@@ -14,6 +18,9 @@ describe('Routes', () => {
     ['/', 'Home route'],
     ['/login', 'Login route'],
     ['/analytics', 'Analytics route'],
+    ['/tickets', 'Tickets route'],
+    ['/buy', 'Buy ticket flow'],
+    ['/buy/seat', 'Buy ticket flow'],
   ])('shows %s', (path, text) => {
     renderWithRouter(<Routes />, path)
 

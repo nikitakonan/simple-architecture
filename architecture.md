@@ -29,6 +29,7 @@ src/
 ├── utils/            # Utils used by more than one component (route paths)
 ├── ui/               # App-wide UI primitives that know nothing about the domain
 ├── components/       # Domain components shared by routes (none yet)
+├── flows/            # Multi-step processes, each a small app with its own routes (below)
 ├── routes/           # Route components, one per path; App/Routes maps paths to them
 │   └── Home/
 │       ├── index.tsx                 # the component itself (the view)
@@ -48,6 +49,55 @@ src/
 ├── index.css         # global resets and CSS variables only
 └── main.tsx
 ```
+
+### Flows: `src/flows/`
+
+A **flow** is a process of several screens that belong together, like
+buying a ticket (theater → showtime → seat → summary). It works like a
+micro-frontend: one folder, `src/flows/<flowName>/`, holds everything the
+process needs, and the rest of the app sees only its entry point.
+
+```
+src/flows/buyTicket/
+├── index.tsx           # BuyTicketFlow: the entry, which maps its own steps
+├── BuyTicketFlow.test.tsx
+├── types.ts            # BuyTicketStart (what it is opened with) and its own types
+├── logic/              # the entry's presenter (is the flow open?) and tasks
+├── StepGuard/          # a child of the entry: who may open which step
+├── routes/             # one route component per step, same rules as src/routes
+│   ├── Start/          # the flow's own path: takes the hand-off, opens step 1
+│   ├── Theater/  Showtime/  Seat/  Summary/
+├── components/         # components shared by the steps (StepLayout, OptionList)
+├── api/  stores/  hooks/  tasks/  utils/   # the flow's own, like those in src/
+```
+
+- **Inside, a flow is laid out like `src/`.** It may have any of `routes/`,
+  `components/`, `api/`, `stores/`, `hooks/`, `tasks/` and `utils/`, and
+  every rule of this document applies to them as it does in `src/`. Code that
+  only this flow uses lives in the flow, not in `src/`. A flow imports its
+  own folders as `~/flows/<flowName>/...` and still uses `src/` (`~/api/request`,
+  `~/hooks/useRequest`, `~/ui/...`, libs).
+- **Outside, only the entry exists.** `~/flows/<flowName>` (its `index.tsx`)
+  exports the flow's component and the type it is opened with, nothing else.
+  No other code imports a flow's files, and flows don't import each other.
+- **It is mounted with one route.** `App/Routes` has
+  `<Route path={`${PATHS.buyTicket}/*`} element={<BuyTicketFlow />} />`, and
+  the flow maps its own sub-paths with `<Routes>` in its `index.tsx`.
+  Adding, removing or reordering a step never touches the app.
+- **It is opened by navigation.** The app goes to the flow's path and hands
+  over what it needs in the navigation's state:
+  `navigate(PATHS.buyTicket, { state: { show } satisfies BuyTicketStart })`.
+  The flow's `Start` route reads it, prepares the flow's store, and moves to
+  the first step.
+- **It owns its state.** The flow's store (`stores/purchaseStore.ts`) holds
+  the choices made so far. It may keep them in localStorage (zustand's
+  `persist`), so a reload continues where it stopped. The flow empties it
+  when it ends or is cancelled.
+- **It guards its steps.** A layout route (`StepGuard`) decides whether a
+  step may open (signed in, earlier choices made) and redirects otherwise,
+  so each step can assume what came before it.
+- **When it ends, it leaves.** The last task navigates out of the flow (to
+  `PATHS.tickets`) with `replace`, so Back doesn't return to a finished step.
 
 ## 2. Every component lives in its own folder
 
@@ -808,6 +858,8 @@ routes  →  components  →  ui
   import a store to read and write it; hooks (shared or local) import a store
   only to read it with `useStore`.
 - Shared hooks (`src/hooks/`) may import shared tasks (`src/tasks/`).
+- Outside a flow, only its entry is imported (`~/flows/buyTicket`); its
+  files are private to it, and flows don't import each other.
 - A lib's core imports nothing from the app. Its `adapters/` may import the
   app (like `api/`) and the core's `index.ts`. The rest of the app imports a
   lib only through its adapter (`~/libs/featureFlags/adapters`).
@@ -944,6 +996,8 @@ config is in `biome.json`; a custom GritQL rule is in `biome-plugins/`.
 | `api/` has no React or app imports                               | `style/noRestrictedImports`, override for `src/api/**`                           |
 | Stores hold data only; tasks import them, not zustand            | `style/noRestrictedImports`, overrides for `src/stores/**` and `src/**/tasks/**` |
 | Use a lib only through its adapter; its core imports no app code | `style/noRestrictedImports`, all files and overrides for `src/libs/**`           |
+| Outside a flow, import only its entry                            | plugin `biome-plugins/flow-entry-only.grit`                                      |
+| A flow's `api/` and `stores/` follow the rules of `src/`'s       | the `src/api/**` and `src/stores/**` overrides include `src/flows/*/...`         |
 
 Things to know when changing the config:
 

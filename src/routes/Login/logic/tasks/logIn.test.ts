@@ -9,6 +9,7 @@ const ann = { email: 'ann@example.com' }
 
 describe('logIn', () => {
   const navigate = vi.fn()
+  afterEach(() => navigate.mockClear())
 
   it('stores the user, opens the home route and says so', async () => {
     const api = { logIn: vi.fn().mockResolvedValue({ user: ann }) }
@@ -20,6 +21,16 @@ describe('logIn', () => {
     expect(navigate).toHaveBeenCalledExactlyOnceWith('/', { replace: true })
     expect(getToast()?.text).toBe('Signed in as ann@example.com')
     expect(track).toHaveBeenCalledExactlyOnceWith('login_succeeded')
+  })
+
+  it('goes back to the page that asked for a session', async () => {
+    const api = { logIn: vi.fn().mockResolvedValue({ user: ann }) }
+
+    await logIn('ann@example.com', api, navigate, '/buy/theater')
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/buy/theater', {
+      replace: true,
+    })
   })
 
   it('returns an error and stays on the route when it fails', async () => {

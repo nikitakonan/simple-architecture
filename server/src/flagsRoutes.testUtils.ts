@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 
 import { createApp } from './app'
-import { AUTH_DEPS } from './authRoutes.testUtils'
+import { AUTH_DEPS, TICKETS_DEPS } from './authRoutes.testUtils'
 import type { FeatureFlags } from './contract'
 import { createMemoryFlags } from './flags/memoryFlags'
 
@@ -15,6 +15,7 @@ export function setup(initial: Record<string, boolean> = {}) {
     favorites: { forUser: vi.fn() },
     lookupShow: vi.fn(),
     ...AUTH_DEPS,
+    ...TICKETS_DEPS,
     flags: createMemoryFlags(initial),
     events: { add: vi.fn(), list: vi.fn() },
   })

@@ -3,12 +3,18 @@ import styles from './TicketButton.module.css'
 type TicketButtonProps = {
   /** The accessible name, with the show's name in it. */
   label: string
+  onClick: () => void
 }
 
-/** The way into buying a ticket. It starts nothing yet. */
-export function TicketButton({ label }: TicketButtonProps) {
+/** The way into buying a ticket: opens the purchase flow. */
+export function TicketButton({ label, onClick }: TicketButtonProps) {
   return (
-    <button type="button" className={styles.button} aria-label={label}>
+    <button
+      type="button"
+      className={styles.button}
+      aria-label={label}
+      onClick={onClick}
+    >
       <svg
         className={styles.icon}
         width="20"

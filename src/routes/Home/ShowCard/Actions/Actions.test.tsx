@@ -7,7 +7,12 @@ const openLink = { href: 'https://www.tvmaze.com/shows/1', label: 'Open Lost' }
 describe('Actions', () => {
   it('renders nothing without a link or a ticket', () => {
     const { container } = render(
-      <Actions openLink={null} onOpen={vi.fn()} buyTicketLabel={null} />,
+      <Actions
+        openLink={null}
+        onOpen={vi.fn()}
+        buyTicketLabel={null}
+        onBuyTicket={vi.fn()}
+      />,
     )
 
     expect(container).toBeEmptyDOMElement()
@@ -19,6 +24,7 @@ describe('Actions', () => {
         openLink={null}
         onOpen={vi.fn()}
         buyTicketLabel="Buy a ticket for Lost"
+        onBuyTicket={vi.fn()}
       />,
     )
 
@@ -34,6 +40,7 @@ describe('Actions', () => {
         openLink={openLink}
         onOpen={vi.fn()}
         buyTicketLabel="Buy a ticket for Lost"
+        onBuyTicket={vi.fn()}
       />,
     )
 

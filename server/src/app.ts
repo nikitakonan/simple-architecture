@@ -11,6 +11,7 @@ import { type EventsDeps, eventsRoutes } from './eventsRoutes'
 import { type FavoritesDeps, favoritesRoutes } from './favoritesRoutes'
 import { type FlagsDeps, flagsRoutes } from './flagsRoutes'
 import { originGuard } from './originGuard'
+import { type TicketsDeps, ticketsRoutes } from './ticketsRoutes'
 
 export type Env = {
   /** Comma-separated origins allowed to call the API from a browser. */
@@ -22,7 +23,8 @@ export type Env = {
 export type AppDeps = FavoritesDeps &
   AuthDeps &
   FlagsDeps &
-  EventsDeps & {
+  EventsDeps &
+  TicketsDeps & {
     search: SearchShows
   }
 
@@ -48,6 +50,8 @@ export function createApp({
   newId,
   flags,
   events,
+  catalog,
+  tickets,
 }: AppDeps) {
   const app = new Hono<{ Bindings: Env }>()
 
@@ -98,6 +102,10 @@ export function createApp({
   app.route('/flags', flagsRoutes({ flags }))
   app.route('/events', eventsRoutes({ events, now, sessions }))
   app.route('/analytics', analyticsRoutes({ events }))
+  app.route(
+    '/tickets',
+    ticketsRoutes({ catalog, tickets, lookupShow, sessions, now, newId }),
+  )
 
   app.notFound((c) => c.json({ error: 'Not found.' } satisfies ApiError, 404))
 

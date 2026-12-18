@@ -10,6 +10,10 @@ import {
   describeSearchEvent,
   type SearchEventName,
 } from './describeSearchEvent'
+import {
+  describeTicketEvent,
+  type TicketEventName,
+} from './describeTicketEvent'
 
 import type { AppEvents } from '~/libs/analytics/adapters'
 import { listDetails } from '../utils/listDetails'
@@ -20,7 +24,13 @@ export type EventProps = Record<string, EventValue>
 export type Sentence = { text: string; details: string[] }
 
 /** What part of the app an event is about, to tell them apart at a glance. */
-export type EventKind = 'search' | 'favorites' | 'auth' | 'app' | 'other'
+export type EventKind =
+  | 'search'
+  | 'favorites'
+  | 'tickets'
+  | 'auth'
+  | 'app'
+  | 'other'
 
 export type EventDescription = Sentence & {
   kind: EventKind
@@ -32,7 +42,11 @@ export type EventDescription = Sentence & {
 const UNDESCRIBED: Record<
   Exclude<
     keyof AppEvents,
-    SearchEventName | FavoriteEventName | AuthEventName | AppEventName
+    | SearchEventName
+    | FavoriteEventName
+    | TicketEventName
+    | AuthEventName
+    | AppEventName
   >,
   never
 > = {}
@@ -46,6 +60,7 @@ const DESCRIBERS: [
 ][] = [
   ['search', describeSearchEvent],
   ['favorites', describeFavoriteEvent],
+  ['tickets', describeTicketEvent],
   ['auth', describeAuthEvent],
   ['app', describeAppEvent],
 ]

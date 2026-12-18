@@ -15,6 +15,8 @@ const PAGES: Record<Page, string> = {
   home: 'the search page',
   login: 'the sign-in page',
   analytics: 'the analytics page',
+  buyTicket: 'the ticket purchase',
+  tickets: 'the tickets page',
 }
 const ERROR_KINDS: Record<AppEvents['exception_thrown']['kind'], string> = {
   error: 'The app hit an error',

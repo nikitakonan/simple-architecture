@@ -29,6 +29,11 @@ export type FeatureFlagsClientOptions = {
 export type FeatureFlagsClient = {
   /** The value of a flag right now; `false` for a flag nobody created. */
   isEnabled: (name: string) => boolean
+  /**
+   * Whether the first load has ended, worked or not. Until then a flag that
+   * is off may only be not loaded yet.
+   */
+  isReady: () => boolean
   /** Calls `listener` after the flags are loaded; returns the unsubscribe. */
   subscribe: (listener: () => void) => () => void
   /** Starts polling; returns the stop. Call it once, from the app's root. */

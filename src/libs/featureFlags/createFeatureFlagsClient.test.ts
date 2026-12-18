@@ -50,4 +50,15 @@ describe('createFeatureFlagsClient', () => {
     expect(flags.isEnabled('dark')).toBe(true)
     stop()
   })
+
+  it('is ready after the first load, even a failed one', async () => {
+    const { flags } = setup(vi.fn().mockRejectedValue(new Error('down')))
+    expect(flags.isReady()).toBe(false)
+
+    const stop = flags.start()
+
+    await waitFor(() => expect(flags.isReady()).toBe(true))
+    expect(flags.isEnabled('dark')).toBe(true)
+    stop()
+  })
 })

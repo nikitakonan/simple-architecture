@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 
 import { createApp } from './app'
-import { AUTH_DEPS } from './authRoutes.testUtils'
+import { AUTH_DEPS, TICKETS_DEPS } from './authRoutes.testUtils'
 import { createMemoryFavorites } from './favorites/memoryFavorites'
 import { createMemoryFlags } from './flags/memoryFlags'
 import { createMemorySessions } from './sessions/memorySessions'
@@ -24,6 +24,7 @@ export function setup(
     favorites: createMemoryFavorites(),
     lookupShow,
     ...AUTH_DEPS,
+    ...TICKETS_DEPS,
     sessions: createMemorySessions(),
     flags: createMemoryFlags(),
     events: { add: vi.fn(), list: vi.fn() },
@@ -47,7 +48,7 @@ export function setup(
     request('POST', '/auth/logout', { Cookie: cookie, Origin: ORIGIN })
   const as = (cookie: string) => (method: string, path: string) =>
     request(method, path, { Cookie: cookie, Origin: ORIGIN })
-  return { request, logIn, logOut, as, lookupShow }
+  return { app, request, logIn, logOut, as, lookupShow }
 }
 
 /** A setup with `ann@example.com` signed in: `call` sends her cookie. */

@@ -8,3 +8,4 @@ export type {
 } from './types'
 export { useFlag } from './useFlag'
 export { useFlagsPolling } from './useFlagsPolling'
+export { useFlagsReady } from './useFlagsReady'

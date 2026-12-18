@@ -15,9 +15,17 @@ export type {
   GenreOption,
   LoginRequest,
   RecordedEvent,
+  Seat,
+  Seats,
   Show,
   ShowImage,
   ShowsPage,
+  Showtime,
+  Showtimes,
+  Theater,
+  Theaters,
+  Ticket,
+  TicketOrder,
   User,
 } from '../../server/src/contract'
 

@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 
+import { resetPurchase } from '~/flows/buyTicket/tasks/resetPurchase'
 import { favoritesStore } from '~/stores/favoritesStore'
 import { sessionStore } from '~/stores/sessionStore'
 
@@ -25,4 +26,7 @@ afterEach(() => {
   vi.mocked(track).mockClear()
   vi.mocked(trackPage).mockClear()
   sessionStore.setState(sessionStore.getInitialState(), true)
+  // The purchase flow keeps its store in localStorage too.
+  resetPurchase()
+  localStorage.clear()
 })

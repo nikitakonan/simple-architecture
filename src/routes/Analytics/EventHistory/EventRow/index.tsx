@@ -8,7 +8,7 @@ export type HistoryEvent = {
   name: string
   time: string
   details: string[]
-  kind: 'search' | 'favorites' | 'auth' | 'app' | 'other'
+  kind: 'search' | 'favorites' | 'tickets' | 'auth' | 'app' | 'other'
   /** Page views and the like: shown quietly. */
   isMinor: boolean
   isProblem: boolean

@@ -14,13 +14,15 @@ export type LogInApi = {
 
 /**
  * Signs in with `email`: the server starts a session and sets its cookie,
- * then the app shows the home route with the user. Returns the message to show
- * when it fails, or `null` when it worked.
+ * then the app goes to `returnTo` (the home route unless a page that needs a
+ * session sent the user here). Returns the message to show when it fails, or
+ * `null` when it worked.
  */
 export async function logIn(
   email: string,
   api: LogInApi,
   navigate: Navigate,
+  returnTo: string = PATHS.home,
 ): Promise<string | null> {
   let user: AuthSession['user']
   try {
@@ -34,8 +36,8 @@ export async function logIn(
   }
 
   sessionStore.setState({ status: 'ready', user })
-  // Back from the search shouldn't return to a form that is done.
-  navigate(PATHS.home, { replace: true })
+  // Back from the next page shouldn't return to a form that is done.
+  navigate(returnTo, { replace: true })
   showToast(`Signed in as ${user.email}`)
   track('login_succeeded')
   return null

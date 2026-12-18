@@ -9,6 +9,12 @@ import type {
 
 const DEFAULT_POLL_INTERVAL_MS = 30_000
 
+type ClientState = {
+  flags: FlagValues
+  /** The first load has ended, whether it worked or not. */
+  ready: boolean
+}
+
 /**
  * Connects an app to its feature flags: one client per app, made at module
  * level. Until the first load, and while loading fails, the flags are the
@@ -20,21 +26,32 @@ export function createFeatureFlagsClient({
   pollIntervalMs = DEFAULT_POLL_INTERVAL_MS,
   onError = () => {},
 }: FeatureFlagsClientOptions): FeatureFlagsClient {
-  const store = createStore<FlagValues>()(() => ({ ...fallback }))
+  const store = createStore<ClientState>()(() => ({
+    flags: { ...fallback },
+    ready: false,
+  }))
 
   // Every flag the source has, over the fallback; non-booleans are skipped.
   const refresh = async (signal: AbortSignal) => {
-    const loaded = await load(signal)
+    let loaded: Record<string, unknown>
+    try {
+      loaded = await load(signal)
+    } catch (error) {
+      // A failed first load still settles: the fallback is the answer.
+      if (!signal.aborted) store.setState({ ready: true })
+      throw error
+    }
     if (signal.aborted) return
     const flags = { ...fallback }
     for (const [name, value] of Object.entries(loaded)) {
       if (typeof value === 'boolean') flags[name] = value
     }
-    store.setState(flags, true)
+    store.setState({ flags, ready: true }, true)
   }
 
   return {
-    isEnabled: (name) => store.getState()[name] ?? false,
+    isEnabled: (name) => store.getState().flags[name] ?? false,
+    isReady: () => store.getState().ready,
     subscribe: (listener) => store.subscribe(listener),
     start: () => startPolling({ refresh, intervalMs: pollIntervalMs, onError }),
   }

@@ -44,12 +44,16 @@ export function useFlag(name: string): boolean {
   is shown again. The stop cancels the running load. Start it once, from
   the app's root (`useFlagsPolling`).
 - `useFlag` re-renders only when its own flag changes.
+- `isReady()` turns true when the first load ends, even if it failed. Use
+  it to wait before treating an off flag as off, like a route that is
+  opened directly and would otherwise redirect before the flags arrive.
 
 ## API
 
 | Member            | What it does                                         |
 | ----------------- | ---------------------------------------------------- |
 | `isEnabled(name)` | The value of a flag right now                        |
+| `isReady()`       | Whether the first load has ended, worked or not      |
 | `subscribe(fn)`   | Calls `fn` after every load; returns the unsubscribe |
 | `start()`         | Starts polling; returns the stop                     |
 
@@ -59,3 +63,4 @@ React hooks, exported next to `createFeatureFlagsClient`:
 | ------------------------ | ------------------------------------------------- |
 | `useFlag(flags, name)`   | The value of one flag; re-renders when it changes |
 | `useFlagsPolling(flags)` | Polls while the calling component is mounted      |
+| `useFlagsReady(flags)`   | `isReady()`; re-renders when the first load ends  |

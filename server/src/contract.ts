@@ -1,6 +1,6 @@
 /**
  * The public contract of the API: what `GET /shows`, `/favorites`, `/auth`,
- * `/flags` and `/analytics` return, and what `POST /events` takes.
+ * `/flags`, `/tickets` and `/analytics` return, and what `POST /events` takes.
  * The frontend relies on these types, so change them together with it.
  */
 
@@ -69,6 +69,8 @@ export type FeatureFlags = {
 
 // The analytics types: `POST /events` and `/analytics`.
 export type * from './analyticsContract'
+// The tickets types: `/tickets`.
+export type * from './ticketsContract'
 
 /** Body of every non-2xx response. */
 export type ApiError = {

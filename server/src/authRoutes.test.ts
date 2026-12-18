@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from './app'
 import { SESSION_COOKIE, SESSION_TTL_MS } from './authRoutes'
+import { TICKETS_DEPS } from './authRoutes.testUtils'
 import type { AuthSession } from './contract'
 import { createMemoryFlags } from './flags/memoryFlags'
 import { createMemorySessions } from './sessions/memorySessions'
@@ -21,6 +22,7 @@ function setup() {
     newId: () => `id-${++ids}`,
     flags: createMemoryFlags(),
     events: { add: vi.fn(), list: vi.fn() },
+    ...TICKETS_DEPS,
   })
   const call = (method: string, path: string, init: RequestInit = {}) =>
     app.request(path, { method, ...init }, ENV)

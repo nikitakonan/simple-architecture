@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from './app'
-import { AUTH_DEPS } from './authRoutes.testUtils'
+import { AUTH_DEPS, TICKETS_DEPS } from './authRoutes.testUtils'
 import type { ShowsPage } from './contract'
 import { createMemoryFavorites } from './favorites/memoryFavorites'
 import { createMemoryFlags } from './flags/memoryFlags'
@@ -29,6 +29,7 @@ function setup(search = vi.fn().mockResolvedValue(RESULTS)) {
     favorites: createMemoryFavorites(),
     lookupShow: vi.fn(),
     ...AUTH_DEPS,
+    ...TICKETS_DEPS,
     flags: createMemoryFlags(),
     events: { add: vi.fn(), list: vi.fn() },
   })

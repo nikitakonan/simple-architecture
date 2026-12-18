@@ -8,10 +8,16 @@ type ActionsProps = {
   onOpen: () => void
   /** The name of the Buy ticket button; `null` hides it. */
   buyTicketLabel: string | null
+  onBuyTicket: () => void
 }
 
 /** The buttons at the bottom of a card; nothing when it has none. */
-export function Actions({ openLink, onOpen, buyTicketLabel }: ActionsProps) {
+export function Actions({
+  openLink,
+  onOpen,
+  buyTicketLabel,
+  onBuyTicket,
+}: ActionsProps) {
   if (!openLink && !buyTicketLabel) return null
 
   return (
@@ -28,7 +34,9 @@ export function Actions({ openLink, onOpen, buyTicketLabel }: ActionsProps) {
           Open show
         </a>
       )}
-      {buyTicketLabel && <TicketButton label={buyTicketLabel} />}
+      {buyTicketLabel && (
+        <TicketButton label={buyTicketLabel} onClick={onBuyTicket} />
+      )}
     </div>
   )
 }

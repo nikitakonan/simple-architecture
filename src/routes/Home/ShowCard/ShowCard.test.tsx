@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import type { Show } from '~/api/types'
@@ -8,6 +8,7 @@ import { toggleFavorite } from '~/tasks/toggleFavorite'
 
 import { track } from '~/libs/analytics/adapters'
 import { useFlag } from '~/libs/featureFlags/adapters'
+import { renderWithRouter } from '~/test/renderWithRouter'
 import { ShowCard } from '.'
 
 vi.mock('~/tasks/toggleFavorite')
@@ -28,7 +29,7 @@ const show: Show = {
 function renderCard(isFavorite = false, email: string | null = 'a@b.co') {
   favoritesStore.setState({ items: isFavorite ? [show] : [] })
   sessionStore.setState({ status: 'ready', user: email ? { email } : null })
-  render(<ShowCard show={show} position={5} />)
+  return renderWithRouter(<ShowCard show={show} position={5} />)
 }
 
 describe('ShowCard', () => {

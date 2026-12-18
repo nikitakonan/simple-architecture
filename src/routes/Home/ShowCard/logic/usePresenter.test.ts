@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react'
+import { act } from '@testing-library/react'
 
 import type { Show } from '~/api/types'
 import { favoritesStore } from '~/stores/favoritesStore'
@@ -8,6 +8,7 @@ import { toggleFavorite } from '~/tasks/toggleFavorite'
 import { usePresenter } from './usePresenter'
 
 import { useFlag } from '~/libs/featureFlags/adapters'
+import { renderHookWithRouter } from '~/test/renderWithRouter'
 
 vi.mock('~/tasks/toggleFavorite')
 vi.mock('~/libs/featureFlags/adapters')
@@ -34,7 +35,7 @@ describe('ShowCard usePresenter', () => {
   })
 
   it('returns the show formatted for the card', () => {
-    const { result } = renderHook(() => usePresenter(props))
+    const { result } = renderHookWithRouter(() => usePresenter(props))
 
     expect(result.current.card).toMatchObject({
       name: 'The Office',
@@ -51,13 +52,13 @@ describe('ShowCard usePresenter', () => {
 
   it('offers no favorite to a guest', () => {
     sessionStore.setState({ user: null })
-    const { result } = renderHook(() => usePresenter(props))
+    const { result } = renderHookWithRouter(() => usePresenter(props))
 
     expect(result.current.canFavorite).toBe(false)
   })
 
   it('toggles this show as a favorite', () => {
-    const { result } = renderHook(() => usePresenter(props))
+    const { result } = renderHookWithRouter(() => usePresenter(props))
 
     result.current.toggleFavorite()
 
@@ -66,7 +67,7 @@ describe('ShowCard usePresenter', () => {
 
   it('shows the classic card while the newShowCard flag is off', () => {
     vi.mocked(useFlag).mockReturnValue(false)
-    const { result } = renderHook(() => usePresenter(props))
+    const { result } = renderHookWithRouter(() => usePresenter(props))
 
     expect(result.current.design).toBe('classic')
     expect(result.current.openLink).toBeNull()
@@ -74,7 +75,7 @@ describe('ShowCard usePresenter', () => {
 
   it('shows the new card with a link to the show when it is on', () => {
     vi.mocked(useFlag).mockReturnValue(true)
-    const { result } = renderHook(() => usePresenter(props))
+    const { result } = renderHookWithRouter(() => usePresenter(props))
 
     expect(useFlag).toHaveBeenCalledWith('newShowCard')
     expect(result.current.design).toBe('new')
@@ -86,21 +87,31 @@ describe('ShowCard usePresenter', () => {
 
   it('hides the Buy ticket button while the buyTicket flag is off', () => {
     vi.mocked(useFlag).mockReturnValue(false)
-    const { result } = renderHook(() => usePresenter(props))
+    const { result } = renderHookWithRouter(() => usePresenter(props))
 
     expect(result.current.buyTicketLabel).toBeNull()
   })
 
   it('names the Buy ticket button after the show when it is on', () => {
     vi.mocked(useFlag).mockImplementation((name) => name === 'buyTicket')
-    const { result } = renderHook(() => usePresenter(props))
+    const { result } = renderHookWithRouter(() => usePresenter(props))
 
     expect(result.current.buyTicketLabel).toBe('Buy a ticket for The Office')
     expect(result.current.design).toBe('classic')
   })
 
+  it('opens the purchase flow for the show', () => {
+    const { result, getPathname } = renderHookWithRouter(() =>
+      usePresenter(props),
+    )
+
+    act(() => result.current.buyTicket())
+
+    expect(getPathname()).toBe('/buy')
+  })
+
   it('keeps the same card while the show does not change', () => {
-    const { result, rerender } = renderHook(() => usePresenter(props))
+    const { result, rerender } = renderHookWithRouter(() => usePresenter(props))
     const first = result.current.card
 
     rerender()

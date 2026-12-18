@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 
 import { createApp } from './app'
-import { AUTH_DEPS } from './authRoutes.testUtils'
+import { AUTH_DEPS, TICKETS_DEPS } from './authRoutes.testUtils'
 import { createMemoryEvents } from './events/memoryEvents'
 import { createMemoryFlags } from './flags/memoryFlags'
 import { createMemorySessions } from './sessions/memorySessions'
@@ -18,6 +18,7 @@ export function setup(env: { EVENTS_READABLE?: string } = {}) {
     favorites: { forUser: vi.fn() },
     lookupShow: vi.fn(),
     ...AUTH_DEPS,
+    ...TICKETS_DEPS,
     sessions: createMemorySessions(),
     now: () => 5_000,
     flags: createMemoryFlags(),

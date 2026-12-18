@@ -12,8 +12,11 @@ vi.mock('./tasks/logIn')
 
 const event = { preventDefault: vi.fn() } as unknown as FormEvent
 
-function setup(email: string) {
-  const hook = renderHookWithRouter(() => usePresenter(), '/login')
+function setup(email: string, state: unknown = null) {
+  const hook = renderHookWithRouter(() => usePresenter(), {
+    pathname: '/login',
+    state,
+  })
   act(() => hook.result.current.changeEmail(email))
   const submit = () => act(() => hook.result.current.submit(event))
   return { result: hook.result, submit, getPathname: hook.getPathname }
@@ -42,7 +45,17 @@ describe('Login usePresenter', () => {
       'ann@example.com',
       expect.anything(),
       expect.any(Function),
+      '/',
     )
+  })
+
+  it('returns to the page that sent the user here', async () => {
+    vi.mocked(logIn).mockResolvedValue(null)
+    const { submit } = setup('ann@example.com', { returnTo: '/buy/seat' })
+
+    await submit()
+
+    expect(vi.mocked(logIn).mock.lastCall?.[3]).toBe('/buy/seat')
   })
 
   it('shows the error when signing in fails, and hides it on typing', async () => {

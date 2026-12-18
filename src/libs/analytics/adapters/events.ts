@@ -56,6 +56,17 @@ export type AppEvents = {
   login_failed: { reason: 'empty' | 'invalid_email' | 'request_failed' }
   logged_out: undefined
 
+  /** Buy ticket on a show card; the flow opens at its first step. */
+  ticket_purchase_started: { showId: number; showName: string }
+  /** The server sold the ticket. */
+  ticket_purchased: {
+    showId: number
+    showName: string
+    theaterName: string
+    seatId: string
+  }
+  ticket_purchase_failed: { showId: number; showName: string }
+
   /** An error nobody caught. Production stacks need the build's source maps. */
   exception_thrown: {
     kind: 'error' | 'unhandled_rejection'

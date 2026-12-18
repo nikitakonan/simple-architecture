@@ -7,8 +7,15 @@ import { Poster } from './Poster'
 import styles from './ShowCard.module.css'
 
 export function ShowCard(props: ShowCardProps) {
-  const { card, design, openLink, trackOpen, buyTicketLabel, ...favorite } =
-    usePresenter(props)
+  const {
+    card,
+    design,
+    openLink,
+    trackOpen,
+    buyTicketLabel,
+    buyTicket,
+    ...favorite
+  } = usePresenter(props)
 
   return (
     <li className={styles.card} data-design={design}>
@@ -45,6 +52,7 @@ export function ShowCard(props: ShowCardProps) {
         openLink={openLink}
         onOpen={trackOpen}
         buyTicketLabel={buyTicketLabel}
+        onBuyTicket={buyTicket}
       />
     </li>
   )

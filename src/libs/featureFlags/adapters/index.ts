@@ -3,6 +3,7 @@ import { fetchFlags } from '~/api/flags'
 import {
   createFeatureFlagsClient,
   useFlag as useClientFlag,
+  useFlagsReady as useClientFlagsReady,
   useFlagsPolling,
 } from '../index'
 
@@ -24,6 +25,14 @@ export function useFlag(name: string): boolean {
 /** Polls the flags while the calling component (the app's root) is mounted. */
 export function useFeatureFlagsPolling(): void {
   useFlagsPolling(client)
+}
+
+/**
+ * Whether the flags have loaded once (or failed to): until then an off flag
+ * may just be not loaded yet, so a route behind a flag waits for this.
+ */
+export function useFlagsReady(): boolean {
+  return useClientFlagsReady(client)
 }
 
 /** The value of a feature flag outside React, for tasks. */

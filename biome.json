@@ -8,7 +8,10 @@
   "files": {
     "includes": ["**", "!!**/dist", "!public"]
   },
-  "plugins": ["./biome-plugins/view-only-presenter.grit"],
+  "plugins": [
+    "./biome-plugins/view-only-presenter.grit",
+    "./biome-plugins/flow-entry-only.grit"
+  ],
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
@@ -275,6 +278,8 @@
                       "../flags/**",
                       "../flagsRoutes",
                       "../sessions/**",
+                      "../tickets/**",
+                      "../ticketsRoutes",
                       "../authRoutes",
                       "../originGuard",
                       "../index"
@@ -293,7 +298,7 @@
       }
     },
     {
-      "includes": ["src/api/**"],
+      "includes": ["src/api/**", "src/flows/*/api/**"],
       "linter": {
         "rules": {
           "style": {
@@ -324,7 +329,7 @@
       }
     },
     {
-      "includes": ["src/stores/**"],
+      "includes": ["src/stores/**", "src/flows/*/stores/**"],
       "linter": {
         "rules": {
           "style": {
