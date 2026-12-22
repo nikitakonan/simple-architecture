@@ -20,7 +20,7 @@ that could change where the code goes is still open.
 Before asking anything, understand the request and the codebase:
 
 1. Restate the request in one or two sentences to confirm what is being built.
-2. Read `CLAUDE.md`, `docs/architecture.md` and the other pages under `docs/`
+2. Read `AGENTS.md`, `docs/architecture.md` and the other pages under `docs/`
    that are relevant. Note what the existing app already does (routes, stores,
    tasks, flows, libs, server endpoints) so you never ask about something the
    repo already answers.
@@ -34,9 +34,10 @@ and keep asking until there are no open product decisions left.
 
 **How to ask:**
 
-- Use the `AskUserQuestion` tool for decisions with a small, enumerable set of
-  answers. Put the recommended option first and mark it "(Recommended)". You
-  may call it several times, in rounds grouped by theme.
+- Use the available structured question tool for decisions with a small,
+  enumerable set of answers (`AskUserQuestion` in Claude Code or the input
+  tool in Codex). If unavailable, ask in prose. Put the recommended option
+  first and mark it "(Recommended)". Group questions by theme.
 - Ask in prose for open-ended decisions (exact copy, URL paths, API shapes,
   acceptance criteria), one theme per message, and wait for the answer.
 - When the user answers "you decide" or "whatever", pick a sensible default,
