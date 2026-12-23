@@ -22,7 +22,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: true,
-    // The API in server/ has its own Vitest config and runs in Node.
-    exclude: [...configDefaults.exclude, 'server/**'],
+    // The Worker and Playwright browser suite have their own runners.
+    exclude: [...configDefaults.exclude, 'server/**', 'e2e/**'],
   },
 })

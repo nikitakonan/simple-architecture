@@ -90,3 +90,13 @@ and keep behavior assertions in the test. For example,
 
 Run the frontend suite with `npm run test:run` and the Worker suite with
 `npm --prefix server run test:run`.
+
+## Browser smoke test
+
+After installing the frontend and Worker dependencies, install Chromium with
+`npx playwright install chromium --only-shell` and run `npm run test:e2e`.
+Playwright starts the local app on port 4173 and the Worker on port 8788.
+The test uses live TVmaze, so it needs an internet connection. It buys a ticket
+and verifies that the same choice appears in the profile after a reload.
+Keep browser selectors in the page object under `e2e/models/` and assertions
+in the spec.

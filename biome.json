@@ -21,6 +21,7 @@
   "linter": {
     "enabled": true,
     "domains": {
+      "playwright": "none",
       "react": "recommended",
       "test": "recommended"
     },
@@ -58,6 +59,14 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["e2e/**", "playwright.config.ts"],
+      "linter": {
+        "domains": {
+          "playwright": "recommended"
+        }
+      }
+    },
     {
       "includes": ["*.config.ts", "server/*.config.ts", "server/src/index.ts"],
       "linter": {
