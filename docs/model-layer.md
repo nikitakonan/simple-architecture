@@ -112,7 +112,8 @@ src/libs/featureFlags/
   (`~/...`, `../`). What it needs from the app, like how to load the flags,
   it gets as options. The rules for components, presenters and tasks don't
   apply inside it: it is a black box with its own structure. Files still
-  stay within 120 lines, and every file with logic has a test next to it.
+  stay within 120 lines. Colocate tests with the modules they exercise and
+  focus them on the lib's behavior and regression risks.
 - **The adapter** (`adapters/`) is where this app meets the lib. It is the
   only part allowed to import both the app (`~/api/flags`) and the lib's
   `index.ts` (`../index`). It creates the lib's instance with the app's

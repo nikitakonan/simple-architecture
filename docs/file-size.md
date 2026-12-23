@@ -14,5 +14,5 @@ limit, split it:
 | A local or shared hook  | Extract smaller hooks, or move the rules it applies into tasks                         |
 | A task                  | Split it into smaller tasks in the same `tasks/` folder and compose them               |
 | A CSS module            | Usually means the component needs children; their styles move with them                |
-| A test file             | Test extracted hooks, tasks, and children in their own test files                      |
+| A test file             | Group related behavior into smaller test files                                         |
 | An `api/` module        | One file per resource (`shows.ts`, `people.ts`), types in `types.ts`                   |

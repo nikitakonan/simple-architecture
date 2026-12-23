@@ -1,7 +1,6 @@
 # Folder layout
 
-The tree shows what goes where, not every file. One component, Home, is
-shown in full as the pattern for the others.
+The tree shows the standard layout, using Home as an example.
 
 ```
 src/
@@ -18,7 +17,11 @@ src/
 │   └── Home/
 │       ├── index.tsx                 # the component itself (the view)
 │       ├── Home.module.css
-│       ├── Home.test.tsx
+│       ├── __tests__/
+│       │   ├── Home.test.tsx
+│       │   ├── models/               # component object model classes
+│       │   ├── fixtures/             # local test data (if needed)
+│       │   └── utils/                # local test helpers (if needed)
 │       ├── logic/                    # everything that isn't rendering
 │       │   ├── usePresenter.ts
 │       │   ├── usePresenter.test.ts
@@ -44,7 +47,9 @@ process needs, and the rest of the app sees only its entry point.
 ```
 src/flows/buyTicket/
 ├── index.tsx           # BuyTicketFlow: the entry, which maps its own steps
-├── BuyTicketFlow.test.tsx
+├── __tests__/
+│   ├── BuyTicketFlow.test.tsx
+│   └── BuyTicketFlow.integration.test.tsx
 ├── types.ts            # BuyTicketStart (what it is opened with) and its own types
 ├── logic/              # the entry's presenter (is the flow open?) and tasks
 ├── StepGuard/          # a child of the entry: who may open which step

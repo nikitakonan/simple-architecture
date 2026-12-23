@@ -46,7 +46,7 @@ npm run dev
 | `npm run lint`      | Biome lint only                                  |
 | `npm run format`    | Format all files with Biome                      |
 
-To run a single test file: `npx vitest run src/routes/Home/Home.test.tsx` (add `-t "<name>"` to filter by test name).
+To run a single test file, use `npx vitest run src/ui/Chip/__tests__/Chip.test.tsx` (add `-t "<name>"` to filter by test name).
 
 ## Project structure
 
@@ -67,7 +67,8 @@ src/
     Home/
       index.tsx           # the page view
       Home.module.css
-      Home.test.tsx
+      __tests__/          # rendered view tests and component object models
+        Home.test.tsx
       logic/
         usePresenter.ts   # the page's presenter: state, effects, handlers
         usePresenter.test.ts
@@ -124,13 +125,13 @@ Pushing changes under `server/` to `main` deploys the Worker through `.github/wo
 
 ## Conventions
 
-- One component per file. Every component, even a small single-use one, is its own folder: `index.tsx` (the view), `Component.module.css` and `Component.test.tsx`.
+- One component per file. Every component, even a small single-use one, gets its own folder with `index.tsx` and a CSS module if it renders its own elements.
 - Logic lives in the component's `logic/` folder: `logic/usePresenter.ts` holds the state and handlers, and the view only calls `usePresenter()` and renders. A component without logic has no `logic/` folder.
 - Business rules are tasks in `logic/tasks/`: plain TypeScript functions with no React that receive their dependencies (such as API modules) as arguments.
 - Other code imports a component by its folder (`./ShowCard`), never by its inner files.
 - No file is longer than 120 lines.
 - Styling uses CSS Modules only. Only resets and root variables go in global CSS.
-- Tests sit next to the code they test, as `*.test.ts(x)`.
+- Test behaviors that could regress at the lowest layer that can catch them. Follow the testing pyramid with mostly fast unit tests, fewer integration tests, and a small set of end-to-end tests for critical flows. Colocate non-component tests with their source. Keep view tests, component object models, and local test support in the component's `__tests__/` folder. See [the testing guide](docs/testing.md).
 - Code style and most architecture rules are enforced by Biome (`npm run check`): 2-space indent, single quotes, no semicolons and trailing commas.
 
 ## Analytics

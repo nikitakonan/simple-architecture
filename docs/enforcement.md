@@ -36,7 +36,8 @@ Things to know when changing the config:
 These rules can't be checked by Biome, so they stay with code review and the
 [checklist](checklist.md):
 
-- every component folder has its `.module.css` and `.test.tsx` files;
+- a component that renders its own elements has a `.module.css` file;
+- component tests live in `__tests__/` and assert behavior that could regress;
 - a file defines only one component, and only in `index.tsx` (no flat
   component files like `Header.tsx`);
 - a component is placed by how often it's used (see [components.md](components.md));

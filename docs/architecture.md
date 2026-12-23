@@ -23,6 +23,6 @@ The rules are split into focused pages:
 - [Tasks](tasks.md) — business logic as plain functions, and utils.
 - [Model layer](model-layer.md) — `api/`, `hooks/`, stores, and libs.
 - [Dependency rules](dependency-rules.md) — what may import what.
-- [Testing](testing.md) — the tests every piece must have.
+- [Testing](testing.md) — the testing pyramid, test placement, and component object models.
 - [Checklist](checklist.md) — the steps for adding a component.
 - [Enforcement](enforcement.md) — which rules Biome checks, and how the config works.

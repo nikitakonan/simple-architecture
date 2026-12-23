@@ -129,7 +129,7 @@ Reusable tasks are global: they live in `src/tasks/` and are imported as
 - When a second component, a shared hook in `src/hooks/`, or a shared task
   needs a task, move it to `src/tasks/`. Shared tasks follow the same rules:
   plain TypeScript, a verb for a name, stores imported, other dependencies
-  passed in as arguments, a test next to each one.
+  passed in as arguments. Put unit tests beside the tasks they exercise.
 - Shared tasks are imported by presenters, local hooks, shared hooks, and
   other tasks. Views, `ui/`, and `api/` never import them.
 

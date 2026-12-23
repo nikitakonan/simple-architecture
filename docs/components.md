@@ -19,18 +19,18 @@ single-use ones:
 
 A component folder is named after the component (PascalCase) and contains:
 
-| File / folder                | Required | Purpose                                                                                                      |
-| ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
-| `index.tsx`                  | yes      | The component itself (the view) and the folder's entry point                                                 |
-| `Component.module.css`       | yes\*    | The component's styles (CSS Modules only)                                                                    |
-| `Component.test.tsx`         | yes      | Tests for the rendered view                                                                                  |
-| `logic/usePresenter.ts`      | if logic | The presenter: state, effects, handlers                                                                      |
-| `logic/usePresenter.test.ts` | if logic | Tests for the presenter, with `renderHook`                                                                   |
-| `logic/useSomething.ts`      | optional | Local hooks the presenter is split into (see [views-and-presenters.md](views-and-presenters.md#local-hooks)) |
-| `logic/tasks/someTask.ts`    | optional | Business tasks the presenter calls (see [tasks.md](tasks.md))                                                |
-| `logic/utils/someUtil.ts`    | optional | Small helper functions (see [tasks.md](tasks.md))                                                            |
-| `Child/`                     | optional | Child components that are used once (see [Where a child component goes](#where-a-child-component-goes))      |
-| `components/`                | optional | Child components that are reused in this subtree                                                             |
+| File / folder                  | Required | Purpose                                                                                                      |
+| ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `index.tsx`                    | yes      | The component itself (the view) and the folder's entry point                                                 |
+| `Component.module.css`         | yes\*    | The component's styles (CSS Modules only)                                                                    |
+| `__tests__/Component.test.tsx` | optional | Tests for view behavior, with the object model in `__tests__/models/`                                        |
+| `logic/usePresenter.ts`        | if logic | The presenter: state, effects, handlers                                                                      |
+| `logic/usePresenter.test.ts`   | optional | Tests for presenter behavior with `renderHook`                                                               |
+| `logic/useSomething.ts`        | optional | Local hooks the presenter is split into (see [views-and-presenters.md](views-and-presenters.md#local-hooks)) |
+| `logic/tasks/someTask.ts`      | optional | Business tasks the presenter calls (see [tasks.md](tasks.md))                                                |
+| `logic/utils/someUtil.ts`      | optional | Small helper functions (see [tasks.md](tasks.md))                                                            |
+| `Child/`                       | optional | Child components that are used once (see [Where a child component goes](#where-a-child-component-goes))      |
+| `components/`                  | optional | Child components that are reused in this subtree                                                             |
 
 \* You can skip the CSS module only if the component renders no elements of its
 own, for example a component that only composes other components.
@@ -58,7 +58,8 @@ Use named exports only; don't use default exports.
 Import paths: anything under `src/` that is outside the current component folder
 is imported through the `~/` alias (`~/ui/Chip`, `~/tasks/isFavorite`,
 `~/api/types`), never with `../`. Relative paths are only for files inside the
-same component folder (`./logic/usePresenter`, `./ShowCard`). The alias maps
+same component folder (`./logic/usePresenter`, `./ShowCard`, or `..` from a
+component test to its view). The alias maps
 `~/*` to `src/*` in `tsconfig.app.json` (`paths`) and `vite.config.ts`
 (`resolve.alias`), so Vite, Vitest (including `vi.mock('~/...')`), and `tsc`
 all resolve it.
@@ -80,8 +81,9 @@ Answer these questions in order:
    folder: `Home/components/Pagination/`.
 3. **Is it used only once, by one parent?** Put it in its own component folder
    directly inside the parent's folder: `Home/Header/`, with `index.tsx`,
-   `Header.module.css`, `Header.test.tsx`, and a `logic/` folder if it has
-   logic. It isn't exported from the parent's `index.tsx`; it's an
+   `Header.module.css`, a `logic/` folder if it has logic, and
+   `__tests__/Header.test.tsx` when a view test provides coverage for a
+   regression risk. It isn't exported from the parent's `index.tsx`; it's an
    implementation detail.
 
 "Used once" means a single place in the JSX. A component rendered inside one
